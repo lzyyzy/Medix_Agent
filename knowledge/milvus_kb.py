@@ -30,7 +30,7 @@ class MedicalKnowledgeBase:
 
     def __init__(
         self,
-        db_path: str = "./knowledge/data/milvus_lite.db",
+        db_path: str = "./knowledge/data/milvus_lite_local.db",
         collection_name: str = "medical_knowledge",
         embedding_model: str = "BAAI/bge-small-zh-v1.5"
     ):
@@ -89,7 +89,18 @@ class MedicalKnowledgeBase:
         else:
             logger.info(f"Collection already exists: {collection_name}")
 
+        self._load_collection()
         self._initialized = True
+
+    def _load_collection(self):
+        """Ensure the collection is loaded before search."""
+        try:
+            state = self.milvus_client.get_load_state(self.collection_name)
+            if state.get("state") != "Loaded":
+                logger.info(f"Loading collection: {self.collection_name}")
+                self.milvus_client.load_collection(self.collection_name)
+        except Exception as e:
+            logger.warning(f"Failed to load collection {self.collection_name}: {e}")
 
     def _chunk_text(self, text: str, chunk_size: int = 1024, overlap: int = 100) -> List[str]:
         """

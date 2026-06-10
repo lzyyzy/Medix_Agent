@@ -21,6 +21,51 @@ from .events import Event, EventType
 from agents import ConsultationAgent, DiagnosticAgent, ResearchAgent
 from memory import SessionSummaryManager, SessionSummary, ShortTermMemory, LongTermMemory
 
+MEMORY_SNIPPET_CHARS = 500
+
+
+def _shorten_text(text: str, max_chars: int = MEMORY_SNIPPET_CHARS) -> str:
+    text = str(text or "")
+    if len(text) <= max_chars:
+        return text
+    return text[:max_chars].rstrip() + "\n...[truncated]"
+
+
+def _is_out_of_scope_question(question: str) -> bool:
+    """Heuristic guard for clearly non-medical requests."""
+    text = (question or "").lower()
+    medical_terms = [
+        "病", "症状", "发热", "咳嗽", "胸闷", "疼", "痛", "血压", "血糖",
+        "医院", "医生", "药", "治疗", "诊断", "健康", "饮食", "运动",
+        "medical", "health", "symptom", "doctor", "medicine", "pain",
+    ]
+    non_medical_terms = [
+        "代码", "编程", "排序", "快速排序", "python", "java", "javascript",
+        "易学", "八字", "占卜", "风水", "算命", "写作业", "小说",
+        "code", "program", "quicksort", "astrology",
+    ]
+    return any(term in text for term in non_medical_terms) and not any(
+        term in text for term in medical_terms
+    )
+
+
+def _out_of_scope_response(question: str, session_id: str) -> Dict[str, Any]:
+    answer = (
+        "我目前是医疗健康咨询助手，主要用于健康科普、症状分诊、疾病知识、"
+        "临床指南和生活方式建议。你这个问题不属于医疗健康范围，所以我不能在"
+        "当前医疗助手流程里展开回答。\n\n"
+        "如果你想测试系统边界，可以继续问非医疗问题；正常情况下我会礼貌说明"
+        "超出范围，并建议你改问健康相关问题。"
+    )
+    return {
+        "answer": answer,
+        "swarm_enabled": False,
+        "session_id": session_id,
+        "route_reason": "out_of_scope",
+        "suggestions": ["请改问医疗健康、症状分诊、疾病科普或生活方式管理相关问题。"],
+        "disclaimer": "以上为系统适用范围说明，不构成医疗建议。",
+    }
+
 
 class SwarmCoordinator:
     """
@@ -105,12 +150,15 @@ class SwarmCoordinator:
 
         logger.info(f"Processing question (session={session_id}): {question[:50]}...")
 
+        if _is_out_of_scope_question(question):
+            logger.info("Question is outside medical scope; returning boundary response")
+            return _out_of_scope_response(question, session_id)
 
         # ===== 统一的记忆检索（所有模式都使用）=====
         # 1. 检索短期记忆（当前会话历史）
         recent_history = self.short_term_memory.get_recent_messages(
             session_id=session_id,
-            limit=10
+            limit=6
         )
 
         # 2. 检索长期记忆（相似历史会话）
@@ -125,7 +173,7 @@ class SwarmCoordinator:
         # 添加短期记忆
         if recent_history:
             enhanced_context["recent_history"] = [
-                {"role": msg.get("role", ""), "content": msg.get("content", "")}
+                {"role": msg.get("role", ""), "content": _shorten_text(msg.get("content", ""), 300)}
                 for msg in recent_history
             ]
             logger.info(f"Loaded {len(recent_history)} recent messages from short-term memory")
@@ -134,7 +182,7 @@ class SwarmCoordinator:
         if similar_memories:
             enhanced_context["historical_cases"] = [
                 {
-                    "summary": mem["content"],
+                    "summary": _shorten_text(mem["content"], 500),
                     "score": mem["score"]
                 }
                 for mem in similar_memories

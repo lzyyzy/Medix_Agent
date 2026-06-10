@@ -278,7 +278,7 @@ class ShortTermMemory:
                     max_messages=limit
                 )
 
-            return messages
+            return _fit_message_budget(messages)
         return []
 
     def get_history(
@@ -306,7 +306,7 @@ class ShortTermMemory:
             if msg["role"] in ["user", "assistant"]
         ]
 
-        return openai_messages
+        return _fit_message_budget(openai_messages)
 
     def clear_session(self, session_id: str):
         """

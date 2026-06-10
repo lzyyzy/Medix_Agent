@@ -16,6 +16,12 @@ sys.path.insert(0, str(project_root))
 from swarm import process_with_swarm
 
 
+def setup_stdio_encoding():
+    """Avoid Windows console encoding crashes for Chinese text and emoji."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
 
 def setup_logger(verbose: bool = False):
     """配置日志"""
@@ -137,6 +143,7 @@ async def interactive_mode():
 
 def main():
     """主函数：启动交互式对话"""
+    setup_stdio_encoding()
     verbose = '-v' in sys.argv or '--verbose' in sys.argv
     setup_logger(verbose)
 

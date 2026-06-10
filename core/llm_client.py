@@ -60,6 +60,26 @@ class LLMClient:
         else:
             raise ValueError(f"Unknown model type: {model_type}")
 
+    async def _create_completion_with_retry(
+        self,
+        request_params: Dict[str, Any],
+        label: str,
+        max_retries: int = 3
+    ):
+        """Create a chat completion and retry transient empty/provider failures."""
+        for attempt in range(max_retries):
+            try:
+                response = await self.client.chat.completions.create(**request_params)
+                if not getattr(response, "choices", None):
+                    raise ValueError("LLM response missing choices")
+                return response
+            except Exception as e:
+                if attempt == max_retries - 1:
+                    logger.error(f"{label} failed: {e}")
+                    raise
+                logger.warning(f"{label} failed, retrying ({attempt + 1}/{max_retries}): {e}")
+                await asyncio.sleep(2 ** attempt)
+
     async def chat(
         self,
         messages: List[Dict[str, str]],
@@ -81,24 +101,34 @@ class LLMClient:
         temperature = temperature or self.temperature
         max_tokens = max_tokens or self.max_tokens
 
-        try:
-            logger.debug(f"Calling LLM ({self.model_type}) with {len(messages)} messages")
+        for attempt in range(3):
+            try:
+                logger.debug(f"Calling LLM ({self.model_type}) with {len(messages)} messages")
 
-            response = await self.client.chat.completions.create(
-                model=self.model_name,
-                messages=messages,
-                temperature=temperature,
-                max_tokens=max_tokens,
-                **kwargs
-            )
+                response = await self.client.chat.completions.create(
+                    model=self.model_name,
+                    messages=messages,
+                    temperature=temperature,
+                    max_tokens=max_tokens,
+                    **kwargs
+                )
 
-            content = response.choices[0].message.content
-            logger.debug(f"LLM response length: {len(content)} chars")
-            return content
+                if not getattr(response, "choices", None):
+                    raise ValueError("LLM response missing choices")
 
-        except Exception as e:
-            logger.error(f"LLM call failed: {e}")
-            raise
+                content = response.choices[0].message.content
+                if content is None:
+                    raise ValueError("LLM response content is empty")
+
+                logger.debug(f"LLM response length: {len(content)} chars")
+                return content
+
+            except Exception as e:
+                if attempt == 2:
+                    logger.error(f"LLM call failed: {e}")
+                    raise
+                logger.warning(f"LLM call failed, retrying ({attempt + 1}/3): {e}")
+                await asyncio.sleep(2 ** attempt)
 
     async def chat_with_retry(
         self,
@@ -181,7 +211,10 @@ class LLMClient:
                 if tool_choice != "auto":
                     request_params["tool_choice"] = tool_choice
 
-            response = await self.client.chat.completions.create(**request_params)
+            response = await self._create_completion_with_retry(
+                request_params,
+                "LLM call with tools"
+            )
 
             # 解析响应
             message = response.choices[0].message
@@ -226,6 +259,8 @@ class LLMClient:
             工具消息字典
         """
         content = json.dumps(result, ensure_ascii=False)
+        if len(content) > 4000:
+            content = content[:4000].rstrip() + "\n...[tool result truncated]"
 
         return {
             "role": "tool",
