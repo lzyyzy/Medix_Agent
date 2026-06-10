@@ -1,0 +1,81 @@
+# 环境变量
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# 虚拟环境
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+.claude/settings.local.json
+*.swp
+*.swo
+*~
+
+# 日志
+*.log
+
+# 测试
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 记忆数据
+/tmp/qdrant/
+.mem0/
+
+# 会话记录
+session_summaries/*.md
+agent_identities/*.md
+memory/swarm/session_summaries/
+
+# 数据构造工程产物
+medagent_data_factory/data/raw/*
+medagent_data_factory/data/working/*
+medagent_data_factory/data/final/*
+medagent_data_factory/data/archive/*
+medagent_data_factory/reports/*
+medagent_data_factory/embeddings/*
+!medagent_data_factory/data/raw/.gitkeep
+!medagent_data_factory/data/working/.gitkeep
+!medagent_data_factory/data/working/eval_seeds/
+!medagent_data_factory/data/working/eval_seeds/.gitkeep
+!medagent_data_factory/data/working/retrieval/
+!medagent_data_factory/data/working/retrieval/.gitkeep
+!medagent_data_factory/data/working/components/
+!medagent_data_factory/data/working/components/.gitkeep
+!medagent_data_factory/data/final/.gitkeep
+!medagent_data_factory/data/archive/.gitkeep
+!medagent_data_factory/data/archive/legacy/
+!medagent_data_factory/data/archive/legacy/.gitkeep
+!medagent_data_factory/reports/.gitkeep
+!medagent_data_factory/embeddings/.gitkeep
+
+# Local generated data
+knowledge/data/milvus_lite.db
+knowledge/data/milvus_lite_local.db/
+medagent_data_factory/
