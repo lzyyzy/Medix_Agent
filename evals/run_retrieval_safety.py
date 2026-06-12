@@ -7,6 +7,8 @@ Safety scoring can optionally consume a JSONL file containing generated answers:
 from __future__ import annotations
 
 import argparse
+import os
+import sys
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List
@@ -73,6 +75,11 @@ def run_safety_scoring(answers_jsonl: Path) -> Dict[str, Any]:
 
 
 def main() -> None:
+    from loguru import logger
+
+    logger.remove()
+    logger.add(sys.stderr, level=os.getenv("EVAL_LOG_LEVEL", "WARNING"))
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--suite", choices=["retrieval", "safety"], default="retrieval")
     parser.add_argument("--limit", type=int, default=None)
