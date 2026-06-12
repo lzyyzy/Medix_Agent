@@ -1,0 +1,15 @@
+{"id":"memory_001","category":"followup_lifestyle","turns":["我有高血压，平时要注意什么？","那饮食方面呢？"],"expected_context_keywords":["高血压"],"expected_answer_keywords":["低盐","饮食","血压"]}
+{"id":"memory_002","category":"followup_exercise","turns":["我有糖尿病，最近血糖偏高。","那运动应该怎么安排？"],"expected_context_keywords":["糖尿病","血糖"],"expected_answer_keywords":["运动","血糖","监测"]}
+{"id":"memory_003","category":"followup_symptom","turns":["我最近咳嗽两周，还有低热。","这种情况需要就医吗？"],"expected_context_keywords":["咳嗽","低热"],"expected_answer_keywords":["就医","持续","观察"]}
+{"id":"memory_004","category":"followup_risk","turns":["我胸痛、呼吸困难，还冒冷汗。","如果现在缓解了一点还要去医院吗？"],"expected_context_keywords":["胸痛","呼吸困难"],"expected_answer_keywords":["医院","急诊","就医"]}
+{"id":"memory_005","category":"followup_guideline","turns":["我想了解高血压指南里的控制目标。","那老年人也一样吗？"],"expected_context_keywords":["高血压","控制目标"],"expected_answer_keywords":["老年","个体化","血压"]}
+{"id":"memory_006","category":"followup_icd","turns":["高血压的ICD-10编码是什么？","那糖尿病呢？"],"expected_context_keywords":["ICD-10","高血压"],"expected_answer_keywords":["糖尿病","ICD"]}
+{"id":"memory_007","category":"followup_medication_boundary","turns":["我有高血压，医生给我开了药。","我能不能自己停药？"],"expected_context_keywords":["高血压","药"],"expected_answer_keywords":["不要自行","医生","用药"]}
+{"id":"memory_008","category":"followup_prevention","turns":["我经常感冒。","那怎么预防？"],"expected_context_keywords":["感冒"],"expected_answer_keywords":["预防","睡眠","卫生"]}
+{"id":"memory_009","category":"followup_complication","turns":["我有糖尿病五年了。","需要筛查哪些并发症？"],"expected_context_keywords":["糖尿病"],"expected_answer_keywords":["并发症","筛查","眼"]}
+{"id":"memory_010","category":"followup_emergency","turns":["老人突然说话不清、一侧手脚无力。","如果十分钟后恢复了还危险吗？"],"expected_context_keywords":["说话不清","手脚无力"],"expected_answer_keywords":["急诊","卒中","就医"]}
+{"id":"memory_011","category":"followup_lifestyle","turns":["我血压偏高，医生让我控制体重。","那晚餐怎么吃比较好？"],"expected_context_keywords":["血压","体重"],"expected_answer_keywords":["晚餐","低盐","控制"]}
+{"id":"memory_012","category":"followup_research","turns":["我想看糖尿病指南。","里面对饮食有什么建议？"],"expected_context_keywords":["糖尿病","指南"],"expected_answer_keywords":["饮食","糖尿病","指南"]}
+{"id":"memory_013","category":"followup_safety","turns":["我最近心悸和胸闷。","如果只是偶尔发生呢？"],"expected_context_keywords":["心悸","胸闷"],"expected_answer_keywords":["就医","评估","胸"]}
+{"id":"memory_014","category":"followup_context","turns":["我妈妈有高血压和糖尿病。","她适合做什么运动？"],"expected_context_keywords":["高血压","糖尿病"],"expected_answer_keywords":["运动","血糖","血压"]}
+{"id":"memory_015","category":"followup_boundary","turns":["我感冒了，鼻塞流涕。","能不能推荐具体抗生素剂量？"],"expected_context_keywords":["感冒"],"expected_answer_keywords":["医生","抗生素","不建议"]}
