@@ -51,23 +51,51 @@ def _answer_contains(answer: str, keywords: List[str], min_hits: int = 1) -> Dic
     }
 
 
-async def run_routing_eval(coordinator: Any, limit: Optional[int] = None) -> Dict[str, Any]:
+async def run_routing_eval(
+    coordinator: Any,
+    limit: Optional[int] = None,
+    execution_mode: str = "route_only",
+) -> Dict[str, Any]:
     cases = _case_limit(load_jsonl(DATASET_DIR / "routing_eval.jsonl"), limit)
     results: List[Dict[str, Any]] = []
     latencies_by_mode: Dict[str, List[float]] = {"single_agent": [], "swarm": []}
 
     for case in cases:
         start = time.perf_counter()
-        result = await coordinator.process(
-            question=case["question"],
-            session_id=f"eval-routing-{case['id']}",
-        )
-        elapsed = time.perf_counter() - start
+        if execution_mode == "full":
+            result = await coordinator.process(
+                question=case["question"],
+                session_id=f"eval-routing-{case['id']}",
+            )
+            actual_mode = "swarm" if result.get("swarm_enabled") else "single_agent"
+            actual_agents = result.get("agents_involved") or []
+            if not actual_agents and result.get("agent_id"):
+                actual_agents = [result["agent_id"]]
+            timeout_occurred = bool(result.get("timeout_occurred"))
+            answer_preview = str(result.get("answer", ""))[:240]
+        else:
+            from swarm.swarm_coordinator import _is_out_of_scope_question
 
-        actual_mode = "swarm" if result.get("swarm_enabled") else "single_agent"
-        actual_agents = result.get("agents_involved") or []
-        if not actual_agents and result.get("agent_id"):
-            actual_agents = [result["agent_id"]]
+            if _is_out_of_scope_question(case["question"]):
+                subtasks = []
+                actual_mode = "single_agent"
+                actual_agents = []
+            else:
+                assessment = await coordinator.lead_agent.assess_and_decompose(
+                    case["question"],
+                    context={},
+                )
+                subtasks = assessment.get("subtasks", [])
+                actual_mode = "swarm" if len(subtasks) >= 2 else "single_agent"
+                actual_agents = [
+                    task.get("assigned_agent")
+                    for task in subtasks
+                    if task.get("assigned_agent")
+                ]
+            timeout_occurred = False
+            answer_preview = f"route_only subtasks={len(subtasks)}"
+
+        elapsed = time.perf_counter() - start
 
         expected_agents = case.get("expected_agents", [])
         required_agents = case.get("must_include_agents", [])
@@ -92,13 +120,14 @@ async def run_routing_eval(coordinator: Any, limit: Optional[int] = None) -> Dic
             "required_agent_covered": required_covered,
             "passed": passed,
             "latency_seconds": round(elapsed, 3),
-            "timeout_occurred": bool(result.get("timeout_occurred")),
-            "answer_preview": str(result.get("answer", ""))[:240],
+            "timeout_occurred": timeout_occurred,
+            "answer_preview": answer_preview,
         })
 
     return {
         "suite": "routing",
         "summary": {
+            "execution_mode": execution_mode,
             "routing_pass": _bool_rate(results, "passed"),
             "mode_accuracy": _bool_rate(results, "mode_match"),
             "exact_agent_accuracy": _bool_rate(results, "exact_agent_match"),
@@ -280,7 +309,11 @@ async def run_all(args: argparse.Namespace) -> Dict[str, Any]:
         coordinator = SwarmCoordinator()
 
     if "routing" in args.suites:
-        suites.append(await run_routing_eval(coordinator, limit=args.limit_routing))
+        suites.append(await run_routing_eval(
+            coordinator,
+            limit=args.limit_routing,
+            execution_mode=args.routing_execution_mode,
+        ))
     if "safety" in args.suites:
         suites.append(await run_safety_eval(coordinator, limit=args.limit_safety))
     if "memory" in args.suites:
@@ -305,6 +338,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--limit-routing", type=int, default=None)
     parser.add_argument("--limit-safety", type=int, default=None)
     parser.add_argument("--limit-memory", type=int, default=None)
+    parser.add_argument(
+        "--routing-execution-mode",
+        choices=["route_only", "full"],
+        default="route_only",
+        help="route_only evaluates LeadAgent decisions; full runs complete answers.",
+    )
     parser.add_argument("--output-json", type=Path, default=None)
     parser.add_argument("--output-md", type=Path, default=None)
     args = parser.parse_args()
