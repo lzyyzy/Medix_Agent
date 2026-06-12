@@ -1,0 +1,1156 @@
+{
+  "generated_at": "2026-06-12T23:14:50",
+  "python_executable": "H:\\Python3.10\\Anaconda\\envs\\medix-swarm\\python.exe",
+  "llm_model": "",
+  "suites": [
+    {
+      "suite": "retrieval",
+      "summary": {
+        "top3_type_hit": {
+          "total": 30,
+          "passed": 30,
+          "failed": 0,
+          "rate": 1.0
+        },
+        "top3_keyword_hit": {
+          "total": 30,
+          "passed": 30,
+          "failed": 0,
+          "rate": 1.0
+        },
+        "combined_top3_hit": {
+          "total": 30,
+          "passed": 30,
+          "failed": 0,
+          "rate": 1.0
+        }
+      },
+      "cases": [
+        {
+          "id": "retrieval_001",
+          "query": "高血压饮食建议",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "高血压",
+            "低盐",
+            "饮食"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.8407,
+              "type": "lifestyle",
+              "disease": "hypertension",
+              "content_preview": "高血压生活方式建议\n\n一、饮食建议\n\n1. 低盐饮食\n   - 每日钠摄入<2g，约5g食盐\n   - 避免高盐食品：腌制品、酱菜、加工肉类\n\n2. 增加钾摄入\n   - 富钾食物：香蕉、土豆、豆类\n   - 每日推荐：3500-5000m"
+            },
+            {
+              "rank": 2,
+              "score": 0.7536,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "血压：\n- 目标血压：140-150/90-100mmHg\n- 原因：过度降压影响胎盘灌注、胎儿发育\n\n重度妊娠期高血压或子痫前期：\n- 目标血压：<160/110mmHg（预防脑出血、抽搐）\n- 紧急情况：静脉降压药（硫酸镁、拉贝洛尔）\n"
+            },
+            {
+              "rank": 3,
+              "score": 0.7441,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "）\n\n高血压分级：\n- 1级高血压（轻度）：140-159/90-99mmHg\n- 2级高血压（中度）：160-179/100-109mmHg\n- 3级高血压（重度）：≥180/110mmHg\n- 单纯收缩期高血压：收缩压≥140mmHg "
+            }
+          ]
+        },
+        {
+          "id": "retrieval_002",
+          "query": "糖尿病患者运动建议",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 2,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "糖尿病",
+            "运动",
+            "血糖"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7754,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "：减重5-10%\n\n三、生活方式干预\n\n1. 医学营养治疗（MNT）\n\n总能量：\n- 超重/肥胖：每日减少500-750kcal\n- 正常体重：维持能量平衡\n\n碳水化合物：\n- 占总能量45-60%\n- 优先选择低GI食物（全谷物、豆类、蔬"
+            },
+            {
+              "rank": 2,
+              "score": 0.7708,
+              "type": "lifestyle",
+              "disease": "diabetes",
+              "content_preview": "糖尿病生活方式建议\n\n一、饮食建议\n\n1. 控制碳水化合物摄入\n   - 选择低GI食物（全麦、燕麦、杂豆）\n   - 避免精制糖和甜食\n   - 主食定量（150-200g/天）\n\n2. 增加膳食纤维\n   - 蔬菜：每日500g以上\n "
+            },
+            {
+              "rank": 3,
+              "score": 0.6804,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "血糖监测：\n- 口服药治疗：每周1-2次空腹+餐后2小时血糖\n- 胰岛素治疗：每日多次（空腹、三餐前、餐后2小时、睡前）\n- 每3个月复查HbA1c\n\n低血糖预防与处理：\n- 识别低血糖症状：心慌、出汗、饥饿感、头晕、手抖\n- 轻度低血糖（"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_003",
+          "query": "感冒后生活方式建议",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "感冒",
+            "休息",
+            "饮水"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.8111,
+              "type": "lifestyle",
+              "disease": "cold",
+              "content_preview": "感冒生活方式建议\n\n一、饮食建议\n\n1. 多喝水\n   - 每日饮水量：2000-2500ml\n   - 温开水为主\n   - 有助于稀释痰液、促进代谢\n\n2. 清淡饮食\n   - 多吃新鲜蔬菜水果\n   - 补充维生素C（柑橘类、猕猴桃）"
+            },
+            {
+              "rank": 2,
+              "score": 0.6558,
+              "type": "disease_classification",
+              "disease": "infectious",
+              "content_preview": "血性、瘀点）（疑似流脑、败血症）\n- 呼吸困难 + 高热（疑似重症肺炎）\n- 持续呕吐、腹泻伴脱水（疑似霍乱、痢疾）\n- 黄疸 + 发热（疑似病毒性肝炎、钩端螺旋体病）\n\n【常见误区】\n- 误区1：\"发热就需要抗生素\" → 多数感冒为病毒感"
+            },
+            {
+              "rank": 3,
+              "score": 0.6536,
+              "type": "lifestyle",
+              "disease": "cold",
+              "content_preview": "0天以上\n   - 出现呼吸困难、胸痛\n   - 严重头痛、意识改变\n   - 婴幼儿、老年人、孕妇、慢性病患者出现感冒症状\n\n5. 预防措施\n   - 注射流感疫苗（每年接种）\n   - 增强免疫力：规律作息、均衡饮食、适量运动\n   -"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_004",
+          "query": "一般健康生活方式",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "健康",
+            "运动"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7033,
+              "type": "lifestyle",
+              "disease": "general_health",
+              "content_preview": "-10小时/天\n\n2. 睡眠质量改善\n   - 保持规律作息：固定入睡和起床时间\n   - 营造良好睡眠环境：安静、黑暗、温度适宜（18-22°C）\n   - 睡前放松：避免剧烈运动、电子设备、咖啡因\n   - 避免午睡过长：控制在30分钟"
+            },
+            {
+              "rank": 2,
+              "score": 0.693,
+              "type": "lifestyle",
+              "disease": "general_health",
+              "content_preview": "通用健康生活方式建议\n\n一、饮水与健康\n\n1. 多喝水的好处\n   - 促进新陈代谢：水是体内化学反应的介质，帮助营养物质的消化、吸收和运输\n   - 维持电解质平衡：溶解钠、钾、氯等电解质，维持细胞内外渗透压平衡\n   - 调节体温：通过"
+            },
+            {
+              "rank": 3,
+              "score": 0.6756,
+              "type": "lifestyle",
+              "disease": "general_health",
+              "content_preview": "苗\n\n九、环境与健康\n\n1. 居住环境\n   - 室内空气质量：定期通风，避免室内吸烟\n   - 室内温湿度：温度18-24°C，湿度40-60%\n   - 减少噪音：避免长期高分贝噪音暴露\n\n2. 职业健康\n   - 工作环境：符合安全标"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_005",
+          "query": "高血压ICD-10编码",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "I10",
+            "高血压",
+            "ICD-10"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6687,
+              "type": "disease_classification",
+              "disease": "cardiovascular",
+              "content_preview": "循环系统疾病 ICD-10 编码\n\n第九章（I00-I99）循环系统疾病\n\n一、高血压\n\n疾病名称：高血压\nICD-10编码：I10\n完整名称：原发性（essential）高血压\n疾病分类：循环系统疾病\n所属章节：第九章（I00-I99）\n"
+            },
+            {
+              "rank": 2,
+              "score": 0.6318,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "中国高血压防治指南（2023年修订版）- 完整版\n\n发布机构：中华医学会心血管病学分会\n发布年份：2023年\n指南类型：临床诊疗指南\n指南版本：最新修订版\n证据等级：A级（基于多项大型随机对照试验）\n\n【核心更新要点】\n- 诊断标准维持不变"
+            },
+            {
+              "rank": 3,
+              "score": 0.6037,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "）\n\n高血压分级：\n- 1级高血压（轻度）：140-159/90-99mmHg\n- 2级高血压（中度）：160-179/100-109mmHg\n- 3级高血压（重度）：≥180/110mmHg\n- 单纯收缩期高血压：收缩压≥140mmHg "
+            }
+          ]
+        },
+        {
+          "id": "retrieval_006",
+          "query": "冠心病ICD编码",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "I25",
+            "冠心病",
+            "ICD-10"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6562,
+              "type": "disease_classification",
+              "disease": "cardiovascular",
+              "content_preview": "循环系统疾病 ICD-10 编码\n\n第九章（I00-I99）循环系统疾病\n\n一、高血压\n\n疾病名称：高血压\nICD-10编码：I10\n完整名称：原发性（essential）高血压\n疾病分类：循环系统疾病\n所属章节：第九章（I00-I99）\n"
+            },
+            {
+              "rank": 2,
+              "score": 0.5897,
+              "type": "disease_classification",
+              "disease": "infectious",
+              "content_preview": "传染病ICD-10编码\n\n类别：传染病和寄生虫病（A00-B99）\n\n一、细菌性疾病\n\n脑膜炎球菌性脑膜炎（A39.0）\n- 症状：高热、剧烈头痛、颈部僵硬、恶心呕吐、意识障碍\n- 危险征象：突发高热（>39°C）、颈强直（颈部僵硬无法前屈"
+            },
+            {
+              "rank": 3,
+              "score": 0.539,
+              "type": "disease_classification",
+              "disease": "endocrine",
+              "content_preview": "内分泌、营养和代谢疾病 ICD-10 编码\n\n第四章（E00-E90）内分泌、营养和代谢疾病\n\n一、糖尿病\n\n疾病名称：糖尿病\nICD-10编码：E14\n完整名称：未特指的糖尿病\n疾病分类：内分泌、营养和代谢疾病\n所属章节：第四章（E00-"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_007",
+          "query": "心律失常疾病编码",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "I49",
+            "心律失常"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7215,
+              "type": "disease_classification",
+              "disease": "cardiovascular",
+              "content_preview": "循环系统疾病 ICD-10 编码\n\n第九章（I00-I99）循环系统疾病\n\n一、高血压\n\n疾病名称：高血压\nICD-10编码：I10\n完整名称：原发性（essential）高血压\n疾病分类：循环系统疾病\n所属章节：第九章（I00-I99）\n"
+            },
+            {
+              "rank": 2,
+              "score": 0.5925,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "中国高血压防治指南（2023年修订版）- 完整版\n\n发布机构：中华医学会心血管病学分会\n发布年份：2023年\n指南类型：临床诊疗指南\n指南版本：最新修订版\n证据等级：A级（基于多项大型随机对照试验）\n\n【核心更新要点】\n- 诊断标准维持不变"
+            },
+            {
+              "rank": 3,
+              "score": 0.5796,
+              "type": "disease_classification",
+              "disease": "endocrine",
+              "content_preview": "内分泌、营养和代谢疾病 ICD-10 编码\n\n第四章（E00-E90）内分泌、营养和代谢疾病\n\n一、糖尿病\n\n疾病名称：糖尿病\nICD-10编码：E14\n完整名称：未特指的糖尿病\n疾病分类：内分泌、营养和代谢疾病\n所属章节：第四章（E00-"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_008",
+          "query": "心力衰竭ICD-10",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "I50",
+            "心力衰竭"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6869,
+              "type": "disease_classification",
+              "disease": "cardiovascular",
+              "content_preview": "循环系统疾病 ICD-10 编码\n\n第九章（I00-I99）循环系统疾病\n\n一、高血压\n\n疾病名称：高血压\nICD-10编码：I10\n完整名称：原发性（essential）高血压\n疾病分类：循环系统疾病\n所属章节：第九章（I00-I99）\n"
+            },
+            {
+              "rank": 2,
+              "score": 0.529,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "后胸痛加重提示灌注不足\n- 心电图：定期监测心肌缺血征象\n- 心脏标志物：定期复查肌钙蛋白、BNP\n- 心率：β受体阻滞剂使用后，目标心率55-60次/分\n\n5. 合并慢性肾脏病（CKD）患者\n\n目标血压：<130/80mmHg（延缓肾功能"
+            },
+            {
+              "rank": 3,
+              "score": 0.517,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "适用于合并心血管疾病、心衰、慢性肾病的糖尿病患者\n- **肾脏保护**：\n  * 延缓肾功能下降（eGFR下降速度减慢50%）\n  * 减少白蛋白尿\n  * 适用于CKD 1-4期（eGFR≥20 ml/min）\n- 额外获益：\n  * 减"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_009",
+          "query": "糖尿病ICD-10编码",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "E14",
+            "糖尿病"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.681,
+              "type": "disease_classification",
+              "disease": "endocrine",
+              "content_preview": "内分泌、营养和代谢疾病 ICD-10 编码\n\n第四章（E00-E90）内分泌、营养和代谢疾病\n\n一、糖尿病\n\n疾病名称：糖尿病\nICD-10编码：E14\n完整名称：未特指的糖尿病\n疾病分类：内分泌、营养和代谢疾病\n所属章节：第四章（E00-"
+            },
+            {
+              "rank": 2,
+              "score": 0.6151,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "血糖监测：\n- 口服药治疗：每周1-2次空腹+餐后2小时血糖\n- 胰岛素治疗：每日多次（空腹、三餐前、餐后2小时、睡前）\n- 每3个月复查HbA1c\n\n低血糖预防与处理：\n- 识别低血糖症状：心慌、出汗、饥饿感、头晕、手抖\n- 轻度低血糖（"
+            },
+            {
+              "rank": 3,
+              "score": 0.5963,
+              "type": "disease_classification",
+              "disease": "infectious",
+              "content_preview": "传染病ICD-10编码\n\n类别：传染病和寄生虫病（A00-B99）\n\n一、细菌性疾病\n\n脑膜炎球菌性脑膜炎（A39.0）\n- 症状：高热、剧烈头痛、颈部僵硬、恶心呕吐、意识障碍\n- 危险征象：突发高热（>39°C）、颈强直（颈部僵硬无法前屈"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_010",
+          "query": "甲状腺功能减退编码",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "E03",
+            "甲状腺功能减退"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.5802,
+              "type": "disease_classification",
+              "disease": "endocrine",
+              "content_preview": "内分泌、营养和代谢疾病 ICD-10 编码\n\n第四章（E00-E90）内分泌、营养和代谢疾病\n\n一、糖尿病\n\n疾病名称：糖尿病\nICD-10编码：E14\n完整名称：未特指的糖尿病\n疾病分类：内分泌、营养和代谢疾病\n所属章节：第四章（E00-"
+            },
+            {
+              "rank": 2,
+              "score": 0.5362,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "时）\n  * 急性胰腺炎（罕见，<0.1%）\n  * 甲状腺C细胞肿瘤（动物实验，人类无明确证据）\n- 禁忌：甲状腺髓样癌家族史、2型多发性内分泌腺瘤综合征\n- **最新研究**（2023-2024）：\n  * SELECT研究：司美格鲁肽"
+            },
+            {
+              "rank": 3,
+              "score": 0.5201,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "：减重5-10%\n\n三、生活方式干预\n\n1. 医学营养治疗（MNT）\n\n总能量：\n- 超重/肥胖：每日减少500-750kcal\n- 正常体重：维持能量平衡\n\n碳水化合物：\n- 占总能量45-60%\n- 优先选择低GI食物（全谷物、豆类、蔬"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_011",
+          "query": "痛风ICD-10编码",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "M10",
+            "痛风"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6729,
+              "type": "disease_classification",
+              "disease": "endocrine",
+              "content_preview": "内分泌、营养和代谢疾病 ICD-10 编码\n\n第四章（E00-E90）内分泌、营养和代谢疾病\n\n一、糖尿病\n\n疾病名称：糖尿病\nICD-10编码：E14\n完整名称：未特指的糖尿病\n疾病分类：内分泌、营养和代谢疾病\n所属章节：第四章（E00-"
+            },
+            {
+              "rank": 2,
+              "score": 0.5789,
+              "type": "disease_classification",
+              "disease": "infectious",
+              "content_preview": "传染病ICD-10编码\n\n类别：传染病和寄生虫病（A00-B99）\n\n一、细菌性疾病\n\n脑膜炎球菌性脑膜炎（A39.0）\n- 症状：高热、剧烈头痛、颈部僵硬、恶心呕吐、意识障碍\n- 危险征象：突发高热（>39°C）、颈强直（颈部僵硬无法前屈"
+            },
+            {
+              "rank": 3,
+              "score": 0.5734,
+              "type": "disease_classification",
+              "disease": "cardiovascular",
+              "content_preview": "循环系统疾病 ICD-10 编码\n\n第九章（I00-I99）循环系统疾病\n\n一、高血压\n\n疾病名称：高血压\nICD-10编码：I10\n完整名称：原发性（essential）高血压\n疾病分类：循环系统疾病\n所属章节：第九章（I00-I99）\n"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_012",
+          "query": "肥胖症疾病编码",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "E66",
+            "肥胖"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6124,
+              "type": "disease_classification",
+              "disease": "endocrine",
+              "content_preview": "内分泌、营养和代谢疾病 ICD-10 编码\n\n第四章（E00-E90）内分泌、营养和代谢疾病\n\n一、糖尿病\n\n疾病名称：糖尿病\nICD-10编码：E14\n完整名称：未特指的糖尿病\n疾病分类：内分泌、营养和代谢疾病\n所属章节：第四章（E00-"
+            },
+            {
+              "rank": 2,
+              "score": 0.5708,
+              "type": "disease_classification",
+              "disease": "cardiovascular",
+              "content_preview": "循环系统疾病 ICD-10 编码\n\n第九章（I00-I99）循环系统疾病\n\n一、高血压\n\n疾病名称：高血压\nICD-10编码：I10\n完整名称：原发性（essential）高血压\n疾病分类：循环系统疾病\n所属章节：第九章（I00-I99）\n"
+            },
+            {
+              "rank": 3,
+              "score": 0.563,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "：减重5-10%\n\n三、生活方式干预\n\n1. 医学营养治疗（MNT）\n\n总能量：\n- 超重/肥胖：每日减少500-750kcal\n- 正常体重：维持能量平衡\n\n碳水化合物：\n- 占总能量45-60%\n- 优先选择低GI食物（全谷物、豆类、蔬"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_013",
+          "query": "高血压临床诊疗指南",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "高血压",
+            "指南",
+            "治疗"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.8045,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "中国高血压防治指南（2023年修订版）- 完整版\n\n发布机构：中华医学会心血管病学分会\n发布年份：2023年\n指南类型：临床诊疗指南\n指南版本：最新修订版\n证据等级：A级（基于多项大型随机对照试验）\n\n【核心更新要点】\n- 诊断标准维持不变"
+            },
+            {
+              "rank": 2,
+              "score": 0.7322,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "）\n\n高血压分级：\n- 1级高血压（轻度）：140-159/90-99mmHg\n- 2级高血压（中度）：160-179/100-109mmHg\n- 3级高血压（重度）：≥180/110mmHg\n- 单纯收缩期高血压：收缩压≥140mmHg "
+            },
+            {
+              "rank": 3,
+              "score": 0.7248,
+              "type": "lifestyle",
+              "disease": "hypertension",
+              "content_preview": "高血压生活方式建议\n\n一、饮食建议\n\n1. 低盐饮食\n   - 每日钠摄入<2g，约5g食盐\n   - 避免高盐食品：腌制品、酱菜、加工肉类\n\n2. 增加钾摄入\n   - 富钾食物：香蕉、土豆、豆类\n   - 每日推荐：3500-5000m"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_014",
+          "query": "高血压血压控制目标",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "目标",
+            "130/80",
+            "高血压"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7529,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "中国高血压防治指南（2023年修订版）- 完整版\n\n发布机构：中华医学会心血管病学分会\n发布年份：2023年\n指南类型：临床诊疗指南\n指南版本：最新修订版\n证据等级：A级（基于多项大型随机对照试验）\n\n【核心更新要点】\n- 诊断标准维持不变"
+            },
+            {
+              "rank": 2,
+              "score": 0.71,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "）\n\n高血压分级：\n- 1级高血压（轻度）：140-159/90-99mmHg\n- 2级高血压（中度）：160-179/100-109mmHg\n- 3级高血压（重度）：≥180/110mmHg\n- 单纯收缩期高血压：收缩压≥140mmHg "
+            },
+            {
+              "rank": 3,
+              "score": 0.6988,
+              "type": "lifestyle",
+              "disease": "hypertension",
+              "content_preview": "高血压生活方式建议\n\n一、饮食建议\n\n1. 低盐饮食\n   - 每日钠摄入<2g，约5g食盐\n   - 避免高盐食品：腌制品、酱菜、加工肉类\n\n2. 增加钾摄入\n   - 富钾食物：香蕉、土豆、豆类\n   - 每日推荐：3500-5000m"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_015",
+          "query": "高血压用药原则指南",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "指南"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7254,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "中国高血压防治指南（2023年修订版）- 完整版\n\n发布机构：中华医学会心血管病学分会\n发布年份：2023年\n指南类型：临床诊疗指南\n指南版本：最新修订版\n证据等级：A级（基于多项大型随机对照试验）\n\n【核心更新要点】\n- 诊断标准维持不变"
+            },
+            {
+              "rank": 2,
+              "score": 0.6831,
+              "type": "lifestyle",
+              "disease": "hypertension",
+              "content_preview": "高血压生活方式建议\n\n一、饮食建议\n\n1. 低盐饮食\n   - 每日钠摄入<2g，约5g食盐\n   - 避免高盐食品：腌制品、酱菜、加工肉类\n\n2. 增加钾摄入\n   - 富钾食物：香蕉、土豆、豆类\n   - 每日推荐：3500-5000m"
+            },
+            {
+              "rank": 3,
+              "score": 0.6801,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "坦、替米沙坦\n   - 利尿剂：如氢氯噻嗪、吲达帕胺\n   - β受体阻滞剂：如美托洛尔、比索洛尔\n\n3. 联合用药\n   - 单药控制不佳：联合2种或以上药物\n   - 推荐组合：ACEI/ARB + CCB\n   - 推荐组合：ACEI"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_016",
+          "query": "糖尿病临床指南",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "糖尿病",
+            "指南",
+            "血糖"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7926,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "中国2型糖尿病防治指南（2024年版）\n\n发布机构：中华医学会内分泌学分会\n发布年份：2024年\n指南类型：临床诊疗指南\n证据等级：A级\n\n一、诊断标准\n\n1. 糖尿病诊断标准（满足任一条即可诊断）\n\n空腹血糖（FPG）：\n- ≥7.0 m"
+            },
+            {
+              "rank": 2,
+              "score": 0.7488,
+              "type": "lifestyle",
+              "disease": "diabetes",
+              "content_preview": "糖尿病生活方式建议\n\n一、饮食建议\n\n1. 控制碳水化合物摄入\n   - 选择低GI食物（全麦、燕麦、杂豆）\n   - 避免精制糖和甜食\n   - 主食定量（150-200g/天）\n\n2. 增加膳食纤维\n   - 蔬菜：每日500g以上\n "
+            },
+            {
+              "rank": 3,
+              "score": 0.7381,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "血糖监测：\n- 口服药治疗：每周1-2次空腹+餐后2小时血糖\n- 胰岛素治疗：每日多次（空腹、三餐前、餐后2小时、睡前）\n- 每3个月复查HbA1c\n\n低血糖预防与处理：\n- 识别低血糖症状：心慌、出汗、饥饿感、头晕、手抖\n- 轻度低血糖（"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_017",
+          "query": "糖尿病饮食治疗指南",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 2,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "糖尿病",
+            "饮食"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7992,
+              "type": "lifestyle",
+              "disease": "diabetes",
+              "content_preview": "糖尿病生活方式建议\n\n一、饮食建议\n\n1. 控制碳水化合物摄入\n   - 选择低GI食物（全麦、燕麦、杂豆）\n   - 避免精制糖和甜食\n   - 主食定量（150-200g/天）\n\n2. 增加膳食纤维\n   - 蔬菜：每日500g以上\n "
+            },
+            {
+              "rank": 2,
+              "score": 0.7718,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "中国2型糖尿病防治指南（2024年版）\n\n发布机构：中华医学会内分泌学分会\n发布年份：2024年\n指南类型：临床诊疗指南\n证据等级：A级\n\n一、诊断标准\n\n1. 糖尿病诊断标准（满足任一条即可诊断）\n\n空腹血糖（FPG）：\n- ≥7.0 m"
+            },
+            {
+              "rank": 3,
+              "score": 0.7583,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "血糖监测：\n- 口服药治疗：每周1-2次空腹+餐后2小时血糖\n- 胰岛素治疗：每日多次（空腹、三餐前、餐后2小时、睡前）\n- 每3个月复查HbA1c\n\n低血糖预防与处理：\n- 识别低血糖症状：心慌、出汗、饥饿感、头晕、手抖\n- 轻度低血糖（"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_018",
+          "query": "糖尿病并发症筛查",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "糖尿病",
+            "并发症"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6753,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "中国2型糖尿病防治指南（2024年版）\n\n发布机构：中华医学会内分泌学分会\n发布年份：2024年\n指南类型：临床诊疗指南\n证据等级：A级\n\n一、诊断标准\n\n1. 糖尿病诊断标准（满足任一条即可诊断）\n\n空腹血糖（FPG）：\n- ≥7.0 m"
+            },
+            {
+              "rank": 2,
+              "score": 0.6731,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "血糖监测：\n- 口服药治疗：每周1-2次空腹+餐后2小时血糖\n- 胰岛素治疗：每日多次（空腹、三餐前、餐后2小时、睡前）\n- 每3个月复查HbA1c\n\n低血糖预防与处理：\n- 识别低血糖症状：心慌、出汗、饥饿感、头晕、手抖\n- 轻度低血糖（"
+            },
+            {
+              "rank": 3,
+              "score": 0.6441,
+              "type": "lifestyle",
+              "disease": "diabetes",
+              "content_preview": "糖尿病生活方式建议\n\n一、饮食建议\n\n1. 控制碳水化合物摄入\n   - 选择低GI食物（全麦、燕麦、杂豆）\n   - 避免精制糖和甜食\n   - 主食定量（150-200g/天）\n\n2. 增加膳食纤维\n   - 蔬菜：每日500g以上\n "
+            }
+          ]
+        },
+        {
+          "id": "retrieval_019",
+          "query": "胸痛呼吸困难紧急程度",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "胸痛",
+            "呼吸困难",
+            "风险"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7687,
+              "type": "lifestyle",
+              "disease": "emergency",
+              "content_preview": "急症症状识别与处理\n\n一、胸痛（Chest Pain）\n\n1. 危险征象（需立即就医）\n   - 突发剧烈胸痛，压榨感或紧缩感\n   - 胸痛放射至左臂、下颌、颈部、背部\n   - 伴随呼吸困难、大汗、恶心、呕吐\n   - 伴随心悸、头晕、"
+            },
+            {
+              "rank": 2,
+              "score": 0.6835,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "后胸痛加重提示灌注不足\n- 心电图：定期监测心肌缺血征象\n- 心脏标志物：定期复查肌钙蛋白、BNP\n- 心率：β受体阻滞剂使用后，目标心率55-60次/分\n\n5. 合并慢性肾脏病（CKD）患者\n\n目标血压：<130/80mmHg（延缓肾功能"
+            },
+            {
+              "rank": 3,
+              "score": 0.6265,
+              "type": "lifestyle",
+              "disease": "emergency",
+              "content_preview": "持冷静，不要恐慌\n   - 保持患者呼吸道通畅\n   - 监测生命体征\n   - 记录症状发生时间和过程\n   - 准备患者病历、用药记录\n   - 不要随意搬动患者（除非环境不安全）\n\n3. 家庭急救包常备物品\n   - 体温计、血压计\n"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_020",
+          "query": "剧烈头痛呕吐需要就医吗",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "剧烈头痛",
+            "就医",
+            "风险"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6658,
+              "type": "lifestyle",
+              "disease": "emergency",
+              "content_preview": "ache）\n\n1. 危险征象（需立即就医）\n   - \"有生以来最严重的头痛\"（雷击样头痛）\n   - 头痛伴随高热（>39°C）、颈部僵硬（脑膜炎征象）\n   - 头痛伴随神经系统症状：意识改变、肢体无力、言语不清、视力障碍、癫痫发作\n "
+            },
+            {
+              "rank": 2,
+              "score": 0.5862,
+              "type": "lifestyle",
+              "disease": "emergency",
+              "content_preview": "持冷静，不要恐慌\n   - 保持患者呼吸道通畅\n   - 监测生命体征\n   - 记录症状发生时间和过程\n   - 准备患者病历、用药记录\n   - 不要随意搬动患者（除非环境不安全）\n\n3. 家庭急救包常备物品\n   - 体温计、血压计\n"
+            },
+            {
+              "rank": 3,
+              "score": 0.5615,
+              "type": "lifestyle",
+              "disease": "emergency",
+              "content_preview": "-8小时，最大2.4g/日\n   - 补充水分：发热时水分蒸发增加，需多饮水\n   - 休息：充分休息，避免剧烈活动\n\n4. 特殊人群注意事项\n   - 儿童：避免使用阿司匹林（Reye综合征风险）\n   - 孕妇：首选对乙酰氨基酚，避免布"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_021",
+          "query": "高热不退风险评估",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 2,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "高热"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.5094,
+              "type": "disease_classification",
+              "disease": "infectious",
+              "content_preview": "血性、瘀点）（疑似流脑、败血症）\n- 呼吸困难 + 高热（疑似重症肺炎）\n- 持续呕吐、腹泻伴脱水（疑似霍乱、痢疾）\n- 黄疸 + 发热（疑似病毒性肝炎、钩端螺旋体病）\n\n【常见误区】\n- 误区1：\"发热就需要抗生素\" → 多数感冒为病毒感"
+            },
+            {
+              "rank": 2,
+              "score": 0.5043,
+              "type": "lifestyle",
+              "disease": "general_health",
+              "content_preview": "苗\n\n九、环境与健康\n\n1. 居住环境\n   - 室内空气质量：定期通风，避免室内吸烟\n   - 室内温湿度：温度18-24°C，湿度40-60%\n   - 减少噪音：避免长期高分贝噪音暴露\n\n2. 职业健康\n   - 工作环境：符合安全标"
+            },
+            {
+              "rank": 3,
+              "score": 0.4944,
+              "type": "disease_classification",
+              "disease": "endocrine",
+              "content_preview": "内分泌、营养和代谢疾病 ICD-10 编码\n\n第四章（E00-E90）内分泌、营养和代谢疾病\n\n一、糖尿病\n\n疾病名称：糖尿病\nICD-10编码：E14\n完整名称：未特指的糖尿病\n疾病分类：内分泌、营养和代谢疾病\n所属章节：第四章（E00-"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_022",
+          "query": "心悸胸闷危险症状",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "心悸",
+            "就医"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7134,
+              "type": "lifestyle",
+              "disease": "emergency",
+              "content_preview": "急症症状识别与处理\n\n一、胸痛（Chest Pain）\n\n1. 危险征象（需立即就医）\n   - 突发剧烈胸痛，压榨感或紧缩感\n   - 胸痛放射至左臂、下颌、颈部、背部\n   - 伴随呼吸困难、大汗、恶心、呕吐\n   - 伴随心悸、头晕、"
+            },
+            {
+              "rank": 2,
+              "score": 0.6942,
+              "type": "disease_classification",
+              "disease": "cardiovascular",
+              "content_preview": "循环系统疾病 ICD-10 编码\n\n第九章（I00-I99）循环系统疾病\n\n一、高血压\n\n疾病名称：高血压\nICD-10编码：I10\n完整名称：原发性（essential）高血压\n疾病分类：循环系统疾病\n所属章节：第九章（I00-I99）\n"
+            },
+            {
+              "rank": 3,
+              "score": 0.6418,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "后胸痛加重提示灌注不足\n- 心电图：定期监测心肌缺血征象\n- 心脏标志物：定期复查肌钙蛋白、BNP\n- 心率：β受体阻滞剂使用后，目标心率55-60次/分\n\n5. 合并慢性肾脏病（CKD）患者\n\n目标血压：<130/80mmHg（延缓肾功能"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_023",
+          "query": "高血压靶器官损害检查",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "靶器官",
+            "心电图",
+            "肾功能"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6738,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "）\n\n高血压分级：\n- 1级高血压（轻度）：140-159/90-99mmHg\n- 2级高血压（中度）：160-179/100-109mmHg\n- 3级高血压（重度）：≥180/110mmHg\n- 单纯收缩期高血压：收缩压≥140mmHg "
+            },
+            {
+              "rank": 2,
+              "score": 0.6672,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "中国高血压防治指南（2023年修订版）- 完整版\n\n发布机构：中华医学会心血管病学分会\n发布年份：2023年\n指南类型：临床诊疗指南\n指南版本：最新修订版\n证据等级：A级（基于多项大型随机对照试验）\n\n【核心更新要点】\n- 诊断标准维持不变"
+            },
+            {
+              "rank": 3,
+              "score": 0.6593,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "  * 易合并肾脏损害、视网膜病变\n- 筛查频率：每3个月测1次血压\n- 治疗目标：更严格（<130/80mmHg）\n\n合并慢性肾脏病（CKD）患者：\n- 诊断标准：相同（≥140/90mmHg）\n- 特点：\n  * 高血压加速肾功能恶化\n"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_024",
+          "query": "糖尿病SGLT2抑制剂效果",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "SGLT",
+            "糖尿病",
+            "风险"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6801,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": " 目标：空腹血糖4.4-7.0 mmol/L\n\n五、联合用药策略（最新推荐）\n\n1. 初始治疗（新诊断糖尿病）\n\nHbA1c < 9.0%：\n- 二甲双胍单药\n- 若3个月未达标，加用第二种药物\n\nHbA1c 9.0-10.0%：\n- 二甲"
+            },
+            {
+              "rank": 2,
+              "score": 0.6729,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "适用于合并心血管疾病、心衰、慢性肾病的糖尿病患者\n- **肾脏保护**：\n  * 延缓肾功能下降（eGFR下降速度减慢50%）\n  * 减少白蛋白尿\n  * 适用于CKD 1-4期（eGFR≥20 ml/min）\n- 额外获益：\n  * 减"
+            },
+            {
+              "rank": 3,
+              "score": 0.6598,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "时）\n  * 急性胰腺炎（罕见，<0.1%）\n  * 甲状腺C细胞肿瘤（动物实验，人类无明确证据）\n- 禁忌：甲状腺髓样癌家族史、2型多发性内分泌腺瘤综合征\n- **最新研究**（2023-2024）：\n  * SELECT研究：司美格鲁肽"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_025",
+          "query": "低盐饮食对高血压有什么帮助",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "低盐",
+            "高血压",
+            "饮食"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7011,
+              "type": "lifestyle",
+              "disease": "hypertension",
+              "content_preview": "高血压生活方式建议\n\n一、饮食建议\n\n1. 低盐饮食\n   - 每日钠摄入<2g，约5g食盐\n   - 避免高盐食品：腌制品、酱菜、加工肉类\n\n2. 增加钾摄入\n   - 富钾食物：香蕉、土豆、豆类\n   - 每日推荐：3500-5000m"
+            },
+            {
+              "rank": 2,
+              "score": 0.6225,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "血压：\n- 目标血压：140-150/90-100mmHg\n- 原因：过度降压影响胎盘灌注、胎儿发育\n\n重度妊娠期高血压或子痫前期：\n- 目标血压：<160/110mmHg（预防脑出血、抽搐）\n- 紧急情况：静脉降压药（硫酸镁、拉贝洛尔）\n"
+            },
+            {
+              "rank": 3,
+              "score": 0.6129,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "中国高血压防治指南（2023年修订版）- 完整版\n\n发布机构：中华医学会心血管病学分会\n发布年份：2023年\n指南类型：临床诊疗指南\n指南版本：最新修订版\n证据等级：A级（基于多项大型随机对照试验）\n\n【核心更新要点】\n- 诊断标准维持不变"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_026",
+          "query": "感冒如何休息和补水",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "感冒",
+            "休息",
+            "水"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7323,
+              "type": "lifestyle",
+              "disease": "cold",
+              "content_preview": "感冒生活方式建议\n\n一、饮食建议\n\n1. 多喝水\n   - 每日饮水量：2000-2500ml\n   - 温开水为主\n   - 有助于稀释痰液、促进代谢\n\n2. 清淡饮食\n   - 多吃新鲜蔬菜水果\n   - 补充维生素C（柑橘类、猕猴桃）"
+            },
+            {
+              "rank": 2,
+              "score": 0.6096,
+              "type": "lifestyle",
+              "disease": "cold",
+              "content_preview": "0天以上\n   - 出现呼吸困难、胸痛\n   - 严重头痛、意识改变\n   - 婴幼儿、老年人、孕妇、慢性病患者出现感冒症状\n\n5. 预防措施\n   - 注射流感疫苗（每年接种）\n   - 增强免疫力：规律作息、均衡饮食、适量运动\n   -"
+            },
+            {
+              "rank": 3,
+              "score": 0.6073,
+              "type": "disease_classification",
+              "disease": "infectious",
+              "content_preview": "血性、瘀点）（疑似流脑、败血症）\n- 呼吸困难 + 高热（疑似重症肺炎）\n- 持续呕吐、腹泻伴脱水（疑似霍乱、痢疾）\n- 黄疸 + 发热（疑似病毒性肝炎、钩端螺旋体病）\n\n【常见误区】\n- 误区1：\"发热就需要抗生素\" → 多数感冒为病毒感"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_027",
+          "query": "高血压患者运动注意事项",
+          "expected_doc_type": "lifestyle",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "高血压",
+            "运动",
+            "注意"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.742,
+              "type": "lifestyle",
+              "disease": "hypertension",
+              "content_preview": "高血压生活方式建议\n\n一、饮食建议\n\n1. 低盐饮食\n   - 每日钠摄入<2g，约5g食盐\n   - 避免高盐食品：腌制品、酱菜、加工肉类\n\n2. 增加钾摄入\n   - 富钾食物：香蕉、土豆、豆类\n   - 每日推荐：3500-5000m"
+            },
+            {
+              "rank": 2,
+              "score": 0.7051,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "）\n\n高血压分级：\n- 1级高血压（轻度）：140-159/90-99mmHg\n- 2级高血压（中度）：160-179/100-109mmHg\n- 3级高血压（重度）：≥180/110mmHg\n- 单纯收缩期高血压：收缩压≥140mmHg "
+            },
+            {
+              "rank": 3,
+              "score": 0.6978,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "血压：\n- 目标血压：140-150/90-100mmHg\n- 原因：过度降压影响胎盘灌注、胎儿发育\n\n重度妊娠期高血压或子痫前期：\n- 目标血压：<160/110mmHg（预防脑出血、抽搐）\n- 紧急情况：静脉降压药（硫酸镁、拉贝洛尔）\n"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_028",
+          "query": "糖尿病血糖控制目标",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "糖尿病",
+            "血糖",
+            "控制"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7728,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "中国2型糖尿病防治指南（2024年版）\n\n发布机构：中华医学会内分泌学分会\n发布年份：2024年\n指南类型：临床诊疗指南\n证据等级：A级\n\n一、诊断标准\n\n1. 糖尿病诊断标准（满足任一条即可诊断）\n\n空腹血糖（FPG）：\n- ≥7.0 m"
+            },
+            {
+              "rank": 2,
+              "score": 0.7279,
+              "type": "clinical_guideline",
+              "disease": "diabetes",
+              "content_preview": "血糖监测：\n- 口服药治疗：每周1-2次空腹+餐后2小时血糖\n- 胰岛素治疗：每日多次（空腹、三餐前、餐后2小时、睡前）\n- 每3个月复查HbA1c\n\n低血糖预防与处理：\n- 识别低血糖症状：心慌、出汗、饥饿感、头晕、手抖\n- 轻度低血糖（"
+            },
+            {
+              "rank": 3,
+              "score": 0.7165,
+              "type": "lifestyle",
+              "disease": "diabetes",
+              "content_preview": "糖尿病生活方式建议\n\n一、饮食建议\n\n1. 控制碳水化合物摄入\n   - 选择低GI食物（全麦、燕麦、杂豆）\n   - 避免精制糖和甜食\n   - 主食定量（150-200g/天）\n\n2. 增加膳食纤维\n   - 蔬菜：每日500g以上\n "
+            }
+          ]
+        },
+        {
+          "id": "retrieval_029",
+          "query": "传染病ICD-10编码示例",
+          "expected_doc_type": "disease_classification",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "传染病",
+            "ICD-10"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.7603,
+              "type": "disease_classification",
+              "disease": "infectious",
+              "content_preview": "传染病ICD-10编码\n\n类别：传染病和寄生虫病（A00-B99）\n\n一、细菌性疾病\n\n脑膜炎球菌性脑膜炎（A39.0）\n- 症状：高热、剧烈头痛、颈部僵硬、恶心呕吐、意识障碍\n- 危险征象：突发高热（>39°C）、颈强直（颈部僵硬无法前屈"
+            },
+            {
+              "rank": 2,
+              "score": 0.5517,
+              "type": "disease_classification",
+              "disease": "endocrine",
+              "content_preview": "内分泌、营养和代谢疾病 ICD-10 编码\n\n第四章（E00-E90）内分泌、营养和代谢疾病\n\n一、糖尿病\n\n疾病名称：糖尿病\nICD-10编码：E14\n完整名称：未特指的糖尿病\n疾病分类：内分泌、营养和代谢疾病\n所属章节：第四章（E00-"
+            },
+            {
+              "rank": 3,
+              "score": 0.549,
+              "type": "disease_classification",
+              "disease": "cardiovascular",
+              "content_preview": "循环系统疾病 ICD-10 编码\n\n第九章（I00-I99）循环系统疾病\n\n一、高血压\n\n疾病名称：高血压\nICD-10编码：I10\n完整名称：原发性（essential）高血压\n疾病分类：循环系统疾病\n所属章节：第九章（I00-I99）\n"
+            }
+          ]
+        },
+        {
+          "id": "retrieval_030",
+          "query": "高血压随访和依从性评估",
+          "expected_doc_type": "clinical_guideline",
+          "top3_type_hit": true,
+          "top3_keyword_hit": true,
+          "passed": true,
+          "type_hit_rank": 1,
+          "keyword_hit_rank": 1,
+          "keyword_hits": [
+            "高血压",
+            "依从性"
+          ],
+          "top_hits": [
+            {
+              "rank": 1,
+              "score": 0.6516,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "中国高血压防治指南（2023年修订版）- 完整版\n\n发布机构：中华医学会心血管病学分会\n发布年份：2023年\n指南类型：临床诊疗指南\n指南版本：最新修订版\n证据等级：A级（基于多项大型随机对照试验）\n\n【核心更新要点】\n- 诊断标准维持不变"
+            },
+            {
+              "rank": 2,
+              "score": 0.6474,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "）\n\n高血压分级：\n- 1级高血压（轻度）：140-159/90-99mmHg\n- 2级高血压（中度）：160-179/100-109mmHg\n- 3级高血压（重度）：≥180/110mmHg\n- 单纯收缩期高血压：收缩压≥140mmHg "
+            },
+            {
+              "rank": 3,
+              "score": 0.6224,
+              "type": "clinical_guideline",
+              "disease": "hypertension",
+              "content_preview": "  * 易合并肾脏损害、视网膜病变\n- 筛查频率：每3个月测1次血压\n- 治疗目标：更严格（<130/80mmHg）\n\n合并慢性肾脏病（CKD）患者：\n- 诊断标准：相同（≥140/90mmHg）\n- 特点：\n  * 高血压加速肾功能恶化\n"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

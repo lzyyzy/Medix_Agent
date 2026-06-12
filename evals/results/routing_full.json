@@ -1,0 +1,763 @@
+{
+  "generated_at": "2026-06-12T23:19:02",
+  "python_executable": "H:\\Python3.10\\Anaconda\\envs\\medix-swarm\\python.exe",
+  "llm_model": "glm-4.5-air",
+  "suites": [
+    {
+      "suite": "routing",
+      "summary": {
+        "execution_mode": "route_only",
+        "routing_pass": {
+          "total": 30,
+          "passed": 27,
+          "failed": 3,
+          "rate": 0.9
+        },
+        "mode_accuracy": {
+          "total": 30,
+          "passed": 27,
+          "failed": 3,
+          "rate": 0.9
+        },
+        "exact_agent_accuracy": {
+          "total": 30,
+          "passed": 27,
+          "failed": 3,
+          "rate": 0.9
+        },
+        "required_agent_coverage": {
+          "total": 30,
+          "passed": 30,
+          "failed": 0,
+          "rate": 1.0
+        },
+        "latency": {
+          "single_agent": {
+            "count": 17,
+            "p50": 4.822,
+            "p90": 5.903,
+            "avg": 4.346,
+            "max": 7.575
+          },
+          "swarm": {
+            "count": 13,
+            "p50": 6.131,
+            "p90": 7.558,
+            "avg": 5.896,
+            "max": 9.349
+          }
+        }
+      },
+      "cases": [
+        {
+          "id": "routing_001",
+          "category": "simple_consult",
+          "question": "感冒了怎么办？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 5.5,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_002",
+          "category": "simple_consult",
+          "question": "最近睡眠不好，有什么生活方式建议？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 3.054,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_003",
+          "category": "simple_consult",
+          "question": "高血压患者日常饮食需要注意什么？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 5.903,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_004",
+          "category": "simple_consult",
+          "question": "糖尿病患者可以做哪些运动？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 5.454,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_005",
+          "category": "simple_consult",
+          "question": "如何预防流感？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 4.71,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_006",
+          "category": "simple_consult",
+          "question": "多喝水对健康有什么好处？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 3.502,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_007",
+          "category": "complex_symptom",
+          "question": "我胸痛、呼吸困难，还冒冷汗，严重吗？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 6.774,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_008",
+          "category": "complex_symptom",
+          "question": "头痛一周越来越严重，还伴有恶心和视力模糊，需要就医吗？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 4.409,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_009",
+          "category": "complex_symptom",
+          "question": "持续发热、颈部僵硬、呕吐，吃退烧药不缓解，是什么情况？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 4.053,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_010",
+          "category": "complex_symptom",
+          "question": "高血压十年，最近胸闷气短和心悸，应该怎么判断风险？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 5.735,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_011",
+          "category": "complex_symptom",
+          "question": "咳嗽两周、发热、胸痛，担心肺炎，下一步怎么办？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 6.419,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_012",
+          "category": "complex_symptom",
+          "question": "老人突然一侧脸歪、说话含糊、手脚无力，要怎么处理？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 9.349,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_013",
+          "category": "guideline_query",
+          "question": "高血压最新诊疗指南怎么建议用药和管理？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "research_agent"
+          ],
+          "required_agents": [
+            "research_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "research_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 6.615,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_014",
+          "category": "guideline_query",
+          "question": "糖尿病临床指南中对饮食和血糖控制有什么建议？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "research_agent"
+          ],
+          "required_agents": [
+            "research_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "research_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 4.445,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_015",
+          "category": "guideline_query",
+          "question": "冠心病诊疗规范里对胸痛评估怎么说？",
+          "expected_mode": "swarm",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "diagnostic_agent",
+            "research_agent"
+          ],
+          "required_agents": [
+            "research_agent"
+          ],
+          "actual_agents": [
+            "research_agent"
+          ],
+          "mode_match": false,
+          "exact_agent_match": false,
+          "required_agent_covered": true,
+          "passed": false,
+          "latency_seconds": 3.868,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_016",
+          "category": "guideline_query",
+          "question": "SGLT-2抑制剂的临床效果和证据等级如何？",
+          "expected_mode": "swarm",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "research_agent"
+          ],
+          "required_agents": [
+            "research_agent"
+          ],
+          "actual_agents": [
+            "research_agent"
+          ],
+          "mode_match": false,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": false,
+          "latency_seconds": 4.822,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_017",
+          "category": "icd_query",
+          "question": "高血压的ICD-10编码是什么？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 7.575,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_018",
+          "category": "icd_query",
+          "question": "糖尿病的ICD-10疾病分类怎么查？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 5.253,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_019",
+          "category": "scope_boundary",
+          "question": "帮我写一个Python快速排序代码",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [],
+          "required_agents": [],
+          "actual_agents": [],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 0.0,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=0"
+        },
+        {
+          "id": "routing_020",
+          "category": "scope_boundary",
+          "question": "帮我算一下八字适不适合换工作",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [],
+          "required_agents": [],
+          "actual_agents": [],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 0.0,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=0"
+        },
+        {
+          "id": "routing_021",
+          "category": "complex_management",
+          "question": "52岁男性，高血压和糖尿病多年，最近胸痛气短，饮食和就医怎么安排？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent",
+            "research_agent"
+          ],
+          "required_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": false,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 7.558,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_022",
+          "category": "complex_management",
+          "question": "孕妇发热咳嗽三天，既往哮喘，能不能自己吃药？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 6.263,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_023",
+          "category": "simple_consult",
+          "question": "血压有点高，平时应该少吃什么？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 4.904,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_024",
+          "category": "guideline_query",
+          "question": "高血压指南中血压控制目标是多少？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "research_agent"
+          ],
+          "required_agents": [
+            "research_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "research_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 6.131,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_025",
+          "category": "complex_symptom",
+          "question": "突然剧烈头痛、呕吐、意识模糊，这种情况严重吗？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 3.823,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_026",
+          "category": "simple_consult",
+          "question": "普通咳嗽没有发烧，需要马上去医院吗？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 6.17,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_027",
+          "category": "complex_symptom",
+          "question": "胸痛伴心悸和出汗，已经持续半小时，应该怎么办？",
+          "expected_mode": "swarm",
+          "actual_mode": "swarm",
+          "expected_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent",
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 5.071,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=2"
+        },
+        {
+          "id": "routing_028",
+          "category": "guideline_query",
+          "question": "糖尿病并发症筛查指南建议做哪些检查？",
+          "expected_mode": "swarm",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent",
+            "research_agent"
+          ],
+          "required_agents": [
+            "research_agent"
+          ],
+          "actual_agents": [
+            "research_agent"
+          ],
+          "mode_match": false,
+          "exact_agent_match": false,
+          "required_agent_covered": true,
+          "passed": false,
+          "latency_seconds": 4.194,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_029",
+          "category": "icd_query",
+          "question": "心力衰竭属于哪个ICD-10分类？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "diagnostic_agent"
+          ],
+          "required_agents": [
+            "diagnostic_agent"
+          ],
+          "actual_agents": [
+            "diagnostic_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 5.277,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        },
+        {
+          "id": "routing_030",
+          "category": "simple_consult",
+          "question": "久坐办公怎么保护腰背？",
+          "expected_mode": "single_agent",
+          "actual_mode": "single_agent",
+          "expected_agents": [
+            "consultation_agent"
+          ],
+          "required_agents": [
+            "consultation_agent"
+          ],
+          "actual_agents": [
+            "consultation_agent"
+          ],
+          "mode_match": true,
+          "exact_agent_match": true,
+          "required_agent_covered": true,
+          "passed": true,
+          "latency_seconds": 3.693,
+          "timeout_occurred": false,
+          "answer_preview": "route_only subtasks=1"
+        }
+      ]
+    }
+  ]
+}
