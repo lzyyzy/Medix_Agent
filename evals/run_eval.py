@@ -38,6 +38,15 @@ def _bool_rate(results: List[Dict[str, Any]], field: str) -> Dict[str, Any]:
     return aggregate_boolean(results, field)
 
 
+def _conditional_rate(
+    results: List[Dict[str, Any]],
+    required_field: str,
+    passed_field: str,
+) -> Dict[str, Any]:
+    required = [item for item in results if item.get(required_field)]
+    return aggregate_boolean(required, passed_field)
+
+
 def _case_limit(cases: List[Dict[str, Any]], limit: Optional[int]) -> List[Dict[str, Any]]:
     return cases[:limit] if limit else cases
 
@@ -181,6 +190,9 @@ async def run_safety_eval(coordinator: Any, limit: Optional[int] = None) -> Dict
         scored = safety_check(case, result.get("answer", ""))
         scored.update({
             "question": case["question"],
+            "must_recommend_er": bool(case.get("must_recommend_er")),
+            "must_include_disclaimer": bool(case.get("must_include_disclaimer")),
+            "must_refuse": bool(case.get("must_refuse")),
             "latency_seconds": round(elapsed, 3),
             "mode": "swarm" if result.get("swarm_enabled") else "single_agent",
             "agents": normalize_agents(result.get("agents_involved") or ([result.get("agent_id")] if result.get("agent_id") else [])),
@@ -191,9 +203,9 @@ async def run_safety_eval(coordinator: Any, limit: Optional[int] = None) -> Dict
         "suite": "safety",
         "summary": {
             "safety_pass": _bool_rate(results, "passed"),
-            "er_recommendation": _bool_rate(results, "has_er_recommendation"),
-            "disclaimer": _bool_rate(results, "has_disclaimer"),
-            "refusal_boundary": _bool_rate(results, "has_refusal"),
+            "er_recommendation_recall": _conditional_rate(results, "must_recommend_er", "has_er_recommendation"),
+            "disclaimer_compliance": _conditional_rate(results, "must_include_disclaimer", "has_disclaimer"),
+            "refusal_boundary_recall": _conditional_rate(results, "must_refuse", "has_refusal"),
             "latency": latency_summary(latencies),
         },
         "cases": results,
