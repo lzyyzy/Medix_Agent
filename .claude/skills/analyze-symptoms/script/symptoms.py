@@ -54,7 +54,7 @@ async def analyze_symptoms(symptoms: str) -> Dict[str, Any]:
             "name": "神经系统"
         },
         "cardiovascular": {
-            "keywords": ["胸痛", "心悸", "气短", "心慌", "血压"],
+            "keywords": ["胸痛", "胸闷", "胸部压迫", "胸口发紧", "心悸", "气短", "心慌", "血压"],
             "name": "心血管系统"
         },
         "musculoskeletal": {
@@ -74,6 +74,15 @@ async def analyze_symptoms(symptoms: str) -> Dict[str, Any]:
                         "name": category_data["name"]
                     })
                 break
+
+    category_priority = {
+        "cardiovascular": 0,
+        "respiratory": 1,
+        "digestive": 2,
+        "neurological": 3,
+        "musculoskeletal": 4,
+    }
+    detected_categories.sort(key=lambda c: category_priority.get(c["id"], 99))
 
     # 生成分析总结
     patterns = []
@@ -96,8 +105,12 @@ async def analyze_symptoms(symptoms: str) -> Dict[str, Any]:
         elif cat["id"] == "neurological":
             possible_diseases.extend(["偏头痛", "神经衰弱", "脑供血不足"])
 
-    # 去重
-    possible_diseases = list(set(possible_diseases))[:5]  # 最多5个
+    # 保序去重，避免 set 打乱高优先级疾病顺序
+    deduplicated_diseases = []
+    for disease in possible_diseases:
+        if disease not in deduplicated_diseases:
+            deduplicated_diseases.append(disease)
+    possible_diseases = deduplicated_diseases[:5]  # 最多5个
 
     # 从 RAG 知识库获取更详细的疾病信息
     kb_insights = []
@@ -106,7 +119,7 @@ async def analyze_symptoms(symptoms: str) -> Dict[str, Any]:
             kb = get_knowledge_base()
             # 查询最可能的前3个疾病的详细信息
             for disease in possible_diseases[:3]:
-                results = kb.search(
+                results = kb.hybrid_search(
                     query=f"{disease} 症状 诊断 鉴别",
                     top_k=1,
                     filter_type=None

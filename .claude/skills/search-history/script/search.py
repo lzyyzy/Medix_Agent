@@ -30,10 +30,10 @@ async def search_history(session_id: str, limit: int = 10) -> Dict[str, Any]:
         # 获取短期记忆实例
         memory = ShortTermMemory(storage_type="memory")
 
-        # 获取历史消息
-        messages = memory.get_recent_messages(session_id, limit=limit * 2)  # 每轮包含user+assistant
+        snapshot = memory.get_memory_snapshot(session_id, recent_turns=limit)
+        messages = snapshot["recent_history"]
 
-        if not messages:
+        if not messages and not snapshot["rolling_summary"]:
             return {
                 "answer": "当前会话还没有历史记录。这是您的第一次提问。",
                 "total_messages": 0,
@@ -41,12 +41,16 @@ async def search_history(session_id: str, limit: int = 10) -> Dict[str, Any]:
             }
 
         # 格式化输出
-        formatted_history = format_history(messages)
+        formatted_history = format_history(
+            messages,
+            rolling_summary=snapshot["rolling_summary"],
+        )
 
         return {
             "answer": formatted_history,
             "total_messages": len(messages),
-            "session_id": session_id
+            "session_id": session_id,
+            "summary_version": snapshot["summary_version"],
         }
 
     except Exception as e:
@@ -58,7 +62,7 @@ async def search_history(session_id: str, limit: int = 10) -> Dict[str, Any]:
         }
 
 
-def format_history(messages: list) -> str:
+def format_history(messages: list, rolling_summary: dict = None) -> str:
     """
     格式化历史对话
 
@@ -68,10 +72,15 @@ def format_history(messages: list) -> str:
     Returns:
         格式化的字符串
     """
-    if not messages:
+    if not messages and not rolling_summary:
         return "无历史记录"
 
     output = ["【当前会话历史】\n"]
+    if rolling_summary:
+        import json
+        output.append("【较早对话滚动摘要】")
+        output.append(json.dumps(rolling_summary, ensure_ascii=False))
+        output.append("")
 
     # 按角色分组显示
     for i, msg in enumerate(messages, 1):

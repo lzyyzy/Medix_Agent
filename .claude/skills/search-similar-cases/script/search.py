@@ -2,11 +2,16 @@
 Search Similar Cases Skill
 搜索相似历史案例（长期记忆/Mem0）
 """
-from typing import Dict, Any
+from typing import Dict, Any, Optional
 from loguru import logger
 
 
-async def search_similar_cases(query: str, max_results: int = 3) -> Dict[str, Any]:
+async def search_similar_cases(
+    query: str,
+    max_results: int = 3,
+    user_id: Optional[str] = None,
+    current_session_id: Optional[str] = None,
+) -> Dict[str, Any]:
     """
     搜索相似的历史案例
 
@@ -38,7 +43,12 @@ async def search_similar_cases(query: str, max_results: int = 3) -> Dict[str, An
             }
 
         # 搜索相似会话
-        results = memory.search_similar_sessions(query=query, limit=max_results)
+        results = await memory.search_similar_sessions_async(
+            query=query,
+            limit=max_results,
+            user_id=user_id,
+            exclude_session_id=current_session_id,
+        )
 
         if not results:
             return {
@@ -99,10 +109,20 @@ def format_cases(results: list) -> str:
 
 
 # 同步版本
-def search_similar_cases_sync(query: str, max_results: int = 3) -> Dict[str, Any]:
+def search_similar_cases_sync(
+    query: str,
+    max_results: int = 3,
+    user_id: Optional[str] = None,
+    current_session_id: Optional[str] = None,
+) -> Dict[str, Any]:
     """同步版本的搜索相似案例"""
     import asyncio
-    return asyncio.run(search_similar_cases(query, max_results))
+    return asyncio.run(search_similar_cases(
+        query,
+        max_results,
+        user_id=user_id,
+        current_session_id=current_session_id,
+    ))
 
 
 if __name__ == "__main__":

@@ -38,8 +38,8 @@ async def search_knowledge(query: str, max_results: int = 5) -> Dict[str, Any]:
     # 获取知识库单例（避免重复加载模型）
     kb = get_knowledge_base()
 
-    # 使用 Milvus 进行语义检索
-    results = kb.search(
+    # 使用混合检索：Milvus 向量检索 + BM25 关键词检索 + RRF 融合
+    results = kb.hybrid_search(
         query=query,
         top_k=max_results,
         filter_type=None

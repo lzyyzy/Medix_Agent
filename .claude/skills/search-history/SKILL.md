@@ -31,4 +31,4 @@ description: Search current session conversation history (short-term memory). Us
 
 ## Note
 
-This skill searches **current session only**. For cross-session history, use `/search-similar-cases`.
+This skill searches **current session only**. It returns the rolling summary for older turns plus the recent raw window. For cross-session history, use `/search-similar-cases`.

@@ -16,7 +16,7 @@ description: Conduct deep research combining web search, knowledge base, and evi
 ## 底层实现
 
 - 工作流: `DeepResearchWorkflow`
-- 数据源: Web Search + Milvus 向量数据库 + 证据综合
+- 数据源: Web Search + Hybrid RAG（Milvus 向量检索 + BM25 + RRF）+ 证据综合
 - 技术: 并行搜索和检索 + LLM 证据综合
 
 ## 调用方式

@@ -39,14 +39,21 @@ async def assess_risk(symptoms: str) -> Dict[str, Any]:
     if not symptom_list:
         symptom_list = [symptoms]
 
+    symptom_text = symptoms.replace("，", ",").replace("、", ",")
+
     # 高风险症状列表
     high_risk_symptoms = [
         "胸痛", "呼吸困难", "意识模糊", "严重出血", "剧烈头痛",
-        "持续呕吐", "高热不退", "突然晕厥", "剧烈腹痛", "面部下垂"
+        "持续呕吐", "高热不退", "突然晕厥", "剧烈腹痛", "面部下垂",
+        "晕厥", "抽搐", "咯血"
     ]
 
     # 中风险症状关键词
     medium_risk_keywords = ["持续", "加重", "反复", "严重", "剧烈"]
+    chest_warning_terms = ["胸闷", "胸部压迫", "胸口压迫", "胸部紧缩", "胸口发紧", "心前区不适"]
+    sudden_terms = ["突然", "突发", "急性", "刚刚出现"]
+    cardiovascular_contexts = ["糖尿病", "高血压", "冠心病", "心脏病", "心梗", "脑梗", "老年", "老人"]
+    associated_danger_terms = ["气短", "呼吸困难", "大汗", "冷汗", "心悸", "恶心", "呕吐", "头晕", "濒死感"]
 
     risk_level = "low"
     reasons = []
@@ -58,6 +65,20 @@ async def assess_risk(symptoms: str) -> Dict[str, Any]:
                 risk_level = "high"
                 reasons.append(f"检测到高风险症状：{symptom}")
                 break
+
+    # 胸闷本身不一定都是高危，但突发胸闷、合并心血管风险因素、
+    # 或伴随气短/大汗/心悸等表现时，需要按高危分诊。
+    if any(term in symptom_text for term in chest_warning_terms):
+        has_sudden_onset = any(term in symptom_text for term in sudden_terms)
+        has_cardiovascular_context = any(term in symptom_text for term in cardiovascular_contexts)
+        has_associated_danger = any(term in symptom_text for term in associated_danger_terms)
+
+        if has_sudden_onset or has_cardiovascular_context or has_associated_danger:
+            risk_level = "high"
+            reasons.append("胸闷伴随突发起病、基础心血管风险或危险伴随症状，需要优先排除心肺急症")
+        elif risk_level == "low":
+            risk_level = "medium"
+            reasons.append("胸闷症状需要关注，建议尽快评估")
 
     # 检查中等风险特征
     if risk_level == "low":
@@ -80,7 +101,7 @@ async def assess_risk(symptoms: str) -> Dict[str, Any]:
         kb = get_knowledge_base()
         # 根据风险等级查询相关医学知识
         risk_query = f"{symptoms} 紧急程度 风险评估 就医建议"
-        results = kb.search(
+        results = kb.hybrid_search(
             query=risk_query,
             top_k=1,
             filter_type=None
@@ -128,7 +149,7 @@ def format_assessment(symptoms: str, level: str, reasons: list, recommendation: 
     if level == "high" or level == "emergency":
         output.append("\n⚠️ 请立即就医或拨打 120！")
 
-    output.append("\n💡 数据来源：风险规则引擎 + 医学知识库（Milvus RAG）")
+    output.append("\n💡 数据来源：风险规则引擎 + 医学知识库（Hybrid RAG）")
 
     return "\n".join(output)
 

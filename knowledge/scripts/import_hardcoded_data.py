@@ -149,7 +149,7 @@ def main():
     ]
 
     for query, filter_type in test_queries:
-        results = kb.search(query, top_k=1, filter_type=filter_type)
+        results = kb.hybrid_search(query, top_k=1, filter_type=filter_type)
         if results:
             logger.info(f"  ✅ '{query}' → 找到 {len(results)} 个结果")
             logger.info(f"     最相关: {results[0]['metadata'].get('disease', 'N/A')} (相似度: {results[0]['score']:.3f})")

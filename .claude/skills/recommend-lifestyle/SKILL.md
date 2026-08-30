@@ -15,7 +15,7 @@ description: Provide lifestyle and medication guidance based on disease or sympt
 
 ## 底层实现
 
-- 数据源: Milvus 向量数据库
+- 数据源: 混合检索知识库（Milvus 向量检索 + BM25 + RRF，保留 lifestyle 类型过滤）
 
 ## 调用方式
 

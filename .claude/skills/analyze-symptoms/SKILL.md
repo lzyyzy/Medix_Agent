@@ -15,7 +15,7 @@ description: Analyze symptom patterns and potential disease associations. Use wh
 
 ## 底层实现
 
-- 技术: 症状分类规则引擎 + Milvus 向量数据库
+- 技术: 症状分类规则引擎 + 混合检索（Milvus 向量检索 + BM25 + RRF）
 - 数据源: 本地症状规则库 + 医学知识库（RAG）
 - 增强: 从知识库检索疾病详细信息
 

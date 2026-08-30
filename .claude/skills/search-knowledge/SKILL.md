@@ -1,6 +1,6 @@
 ---
 name: search-knowledge
-description: Search medical knowledge base. Use when user asks about medical information, disease details, or general health knowledge. Fast semantic search powered by Milvus vector database.
+description: Search medical knowledge base. Use when user asks about medical information, disease details, or general health knowledge. Hybrid search powered by Milvus vector retrieval, BM25 keyword matching, and RRF fusion.
 ---
 
 # Search Medical Knowledge (搜索医学知识库)
@@ -15,7 +15,7 @@ description: Search medical knowledge base. Use when user asks about medical inf
 
 ## 底层实现
 
-- 技术: Milvus 向量数据库 + 语义检索
+- 技术: Milvus 向量检索 + BM25 关键词匹配 + RRF 融合排序
 - 速度: 快速（<1秒）
 
 ## 调用方式

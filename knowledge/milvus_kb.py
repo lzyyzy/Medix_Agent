@@ -16,6 +16,8 @@ from loguru import logger
 from pymilvus import MilvusClient
 from sentence_transformers import SentenceTransformer
 
+from .bm25_index import BM25Index
+
 
 class MedicalKnowledgeBase:
     """医学知识库"""
@@ -48,6 +50,7 @@ class MedicalKnowledgeBase:
 
         self.db_path = db_path
         self.collection_name = collection_name
+        self._bm25_index = None
 
         # 确保数据目录存在
         Path(db_path).parent.mkdir(parents=True, exist_ok=True)
@@ -176,6 +179,7 @@ class MedicalKnowledgeBase:
 
         # 插入
         self.milvus_client.insert(self.collection_name, data)
+        self._bm25_index = None
         logger.info(f"Successfully added {len(data)} chunks")
 
         return len(data)
@@ -251,10 +255,139 @@ class MedicalKnowledgeBase:
         logger.debug(f"Found {len(documents)} documents")
         return documents
 
+    def hybrid_search(
+        self,
+        query: str,
+        top_k: int = 3,
+        filter_type: Optional[str] = None,
+        vector_top_k: Optional[int] = None,
+        bm25_top_k: Optional[int] = None,
+        rrf_k: int = 60,
+    ) -> List[Dict[str, Any]]:
+        """
+        Hybrid search using vector recall + BM25 recall + RRF fusion.
+
+        The current knowledge base is lightweight, so the default recall size is
+        intentionally modest: at least 6 candidates per path and at most 10.
+        """
+        recall_k = min(max(top_k * 2, 6), 10)
+        vector_top_k = vector_top_k or recall_k
+        bm25_top_k = bm25_top_k or recall_k
+
+        vector_results = []
+        bm25_results = []
+
+        try:
+            vector_results = self.search(
+                query=query,
+                top_k=vector_top_k,
+                filter_type=filter_type
+            )
+        except Exception as e:
+            logger.warning(f"Vector search failed during hybrid search: {e}")
+
+        try:
+            bm25_results = self._get_bm25_index().search(
+                query=query,
+                top_k=bm25_top_k,
+                filter_type=filter_type
+            )
+        except Exception as e:
+            logger.warning(f"BM25 search failed during hybrid search: {e}")
+
+        if not vector_results and not bm25_results:
+            return []
+        if not bm25_results:
+            return vector_results[:top_k]
+        if not vector_results:
+            return bm25_results[:top_k]
+
+        fused = self._rrf_fuse(vector_results, bm25_results, rrf_k=rrf_k)
+        logger.debug(
+            f"Hybrid search returned {len(fused[:top_k])} docs "
+            f"(vector={len(vector_results)}, bm25={len(bm25_results)}, filter={filter_type})"
+        )
+        return fused[:top_k]
+
+    def _get_bm25_index(self) -> BM25Index:
+        """Lazily build a BM25 index over the local txt knowledge documents."""
+        if self._bm25_index is None:
+            doc_dir = Path(__file__).parent / "data" / "documents"
+            self._bm25_index = BM25Index.from_documents_directory(doc_dir)
+        return self._bm25_index
+
+    def bm25_search(
+        self,
+        query: str,
+        top_k: int = 5,
+        filter_type: Optional[str] = None,
+    ) -> List[Dict[str, Any]]:
+        """Expose the lexical retrieval path for evaluation and diagnostics."""
+        return self._get_bm25_index().search(
+            query=query,
+            top_k=top_k,
+            filter_type=filter_type,
+        )
+
+    @staticmethod
+    def _result_key(doc: Dict[str, Any]) -> str:
+        metadata = doc.get("metadata", {})
+        doc_id = metadata.get("doc_id") or metadata.get("filename") or str(doc.get("id", ""))
+        chunk_id = metadata.get("chunk_id", 0)
+        return f"{doc_id}:{chunk_id}"
+
+    def _rrf_fuse(
+        self,
+        vector_results: List[Dict[str, Any]],
+        bm25_results: List[Dict[str, Any]],
+        rrf_k: int = 60,
+    ) -> List[Dict[str, Any]]:
+        fused: Dict[str, Dict[str, Any]] = {}
+
+        def add_results(results: List[Dict[str, Any]], source: str):
+            for rank, doc in enumerate(results, start=1):
+                key = self._result_key(doc)
+                if key not in fused:
+                    item = dict(doc)
+                    item["metadata"] = dict(doc.get("metadata", {}))
+                    item["retrieval_sources"] = []
+                    item["hybrid_score"] = 0.0
+                    item["vector_score"] = 0.0
+                    item["bm25_score"] = 0.0
+                    fused[key] = item
+
+                item = fused[key]
+                item["hybrid_score"] += 1.0 / (rrf_k + rank)
+                if source not in item["retrieval_sources"]:
+                    item["retrieval_sources"].append(source)
+                if source == "vector":
+                    item["vector_score"] = max(item["vector_score"], float(doc.get("score", 0.0)))
+                elif source == "bm25":
+                    item["bm25_score"] = max(item["bm25_score"], float(doc.get("score", 0.0)))
+
+        add_results(vector_results, "vector")
+        add_results(bm25_results, "bm25")
+
+        ranked = sorted(
+            fused.values(),
+            key=lambda item: (
+                item["hybrid_score"],
+                item["vector_score"],
+                item["bm25_score"],
+            ),
+            reverse=True
+        )
+
+        for item in ranked:
+            item["score"] = max(item["vector_score"], item["bm25_score"] * 0.85)
+
+        return ranked
+
     def delete_collection(self):
         """删除 collection（用于测试）"""
         if self.milvus_client.has_collection(self.collection_name):
             self.milvus_client.drop_collection(self.collection_name)
+            self._bm25_index = None
             logger.info(f"Deleted collection: {self.collection_name}")
 
     def count_documents(self) -> int:

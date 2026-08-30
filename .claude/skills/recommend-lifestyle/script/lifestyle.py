@@ -35,8 +35,8 @@ async def recommend_lifestyle(diagnosis: str) -> Dict[str, Any]:
     # 使用知识库单例
     kb = get_knowledge_base()
 
-    # 从 Milvus 检索生活方式建议
-    results = kb.search(
+    # 从知识库混合检索生活方式建议（保留类型过滤）
+    results = kb.hybrid_search(
         query=f"{diagnosis} 生活方式建议 饮食 运动 用药",
         top_k=1,
         filter_type="lifestyle"

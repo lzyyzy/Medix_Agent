@@ -35,8 +35,8 @@ async def disease_code(disease_name: str) -> Dict[str, Any]:
     # 使用知识库单例
     kb = get_knowledge_base()
 
-    # 使用 Milvus 检索疾病编码
-    results = kb.search(
+    # 使用混合检索疾病编码（保留 ICD-10 分类过滤）
+    results = kb.hybrid_search(
         query=f"{disease_name} ICD-10编码 疾病分类",
         top_k=1,
         filter_type="disease_classification"
