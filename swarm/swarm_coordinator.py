@@ -9,6 +9,7 @@ SwarmCoordinator：Swarm 入口和智能路由
 类比：交通信号灯，决定车辆走哪条路，但不控制车辆如何行驶
 """
 import asyncio
+import json
 import uuid
 from datetime import datetime
 from typing import Dict, Any, Optional, List
@@ -19,7 +20,15 @@ from .shared_context import SharedContext
 from .lead_agent import LeadAgent
 from .events import Event, EventType
 from agents import ConsultationAgent, DiagnosticAgent, ResearchAgent
-from memory import SessionSummaryManager, SessionSummary, ShortTermMemory, LongTermMemory
+from config import MEMORY_CONFIG
+from memory import (
+    ConversationCompactor,
+    LongTermMemory,
+    MemoryGate,
+    SessionSummary,
+    SessionSummaryManager,
+    ShortTermMemory,
+)
 
 MEMORY_SNIPPET_CHARS = 500
 
@@ -86,7 +95,8 @@ class SwarmCoordinator:
     def __init__(
         self,
         llm_client: Optional[LLMClient] = None,
-        enable_swarm: bool = True
+        enable_swarm: bool = True,
+        default_user_id: Optional[str] = None,
     ):
         self.llm_client = llm_client or LLMClient()
         self.enable_swarm = enable_swarm
@@ -108,12 +118,22 @@ class SwarmCoordinator:
         self.session_manager = SessionSummaryManager()
         self.short_term_memory = ShortTermMemory(storage_type="memory")  # 或 "redis"
         self.long_term_memory = LongTermMemory()
+        self.memory_gate = MemoryGate()
+        self.memory_compactor = ConversationCompactor(
+            llm_client=self.llm_client,
+            message_threshold=MEMORY_CONFIG["compaction_message_threshold"],
+            char_threshold=MEMORY_CONFIG["compaction_char_threshold"],
+            recent_turns=MEMORY_CONFIG["recent_turns"],
+            summary_max_chars=MEMORY_CONFIG["summary_max_chars"],
+        )
+        self.default_user_id = default_user_id or MEMORY_CONFIG["default_user_id"]
+        self._memory_write_tasks = set()
 
-        # 将短期记忆注入到所有 Worker Agent 的 Loop
-        # 注意：LeadAgent 不继承 BaseAgent，没有 loop 属性，不需要注入
+        # Conversation memory belongs to the Coordinator. AgentLoop keeps only
+        # per-task execution messages so worker traces cannot pollute user memory.
         for worker in self.worker_pool:
-            if hasattr(worker, 'loop'):
-                worker.loop.short_term_memory = self.short_term_memory
+            if hasattr(worker, "loop"):
+                worker.loop.short_term_memory = None
 
         logger.info(f"SwarmCoordinator initialized with {len(self.worker_pool)} workers")
         logger.info(f"Memory system: short_term={self.short_term_memory.storage_type}, long_term={'enabled' if self.long_term_memory.enabled else 'disabled'}")
@@ -131,7 +151,8 @@ class SwarmCoordinator:
         self,
         question: str,
         context: Optional[Dict[str, Any]] = None,
-        session_id: Optional[str] = None
+        session_id: Optional[str] = None,
+        user_id: Optional[str] = None,
     ) -> Dict[str, Any]:
         """
         处理用户问题
@@ -140,6 +161,7 @@ class SwarmCoordinator:
             question: 用户问题
             context: 额外上下文（年龄、既往史等）
             session_id: 会话ID（如果不提供，将自动生成）
+            user_id: 真实用户ID，用于隔离跨会话 Mem0 记忆
 
         Returns:
             处理结果
@@ -148,27 +170,43 @@ class SwarmCoordinator:
         if session_id is None:
             session_id = f"{start_time.strftime('%Y%m%d-%H%M%S')}-{str(uuid.uuid4())[:8]}"
 
-        logger.info(f"Processing question (session={session_id}): {question[:50]}...")
+        resolved_user_id = user_id or self.default_user_id
+        logger.info(
+            f"Processing question (session={session_id}, user={resolved_user_id}): "
+            f"{question[:50]}..."
+        )
 
         if _is_out_of_scope_question(question):
             logger.info("Question is outside medical scope; returning boundary response")
             return _out_of_scope_response(question, session_id)
 
-        # ===== 统一的记忆检索（所有模式都使用）=====
-        # 1. 检索短期记忆（当前会话历史）
-        recent_history = self.short_term_memory.get_recent_messages(
+        # Build one immutable memory snapshot for LeadAgent and all workers.
+        memory_snapshot = self.short_term_memory.get_memory_snapshot(
             session_id=session_id,
-            limit=6
+            recent_turns=MEMORY_CONFIG["recent_turns"],
+        )
+        recent_history = memory_snapshot["recent_history"]
+        memory_decision = self.memory_gate.decide(
+            question=question,
+            recent_history=recent_history,
+            rolling_summary=memory_snapshot["rolling_summary"],
         )
 
-        # 2. 检索长期记忆（相似历史会话）
-        similar_memories = self.long_term_memory.search_similar_sessions(
-            query=question,
-            limit=3
-        )
+        similar_memories = []
+        if memory_decision.scope == "long_term" and self.long_term_memory.enabled:
+            similar_memories = await self.long_term_memory.search_similar_sessions_async(
+                query=memory_decision.search_query or question,
+                limit=3,
+                user_id=resolved_user_id,
+                exclude_session_id=session_id,
+            )
 
-        # 3. 构建增强上下文
-        enhanced_context = context or {}
+        enhanced_context = dict(context or {})
+        if memory_snapshot["rolling_summary"]:
+            enhanced_context["conversation_summary"] = _shorten_text(
+                json.dumps(memory_snapshot["rolling_summary"], ensure_ascii=False),
+                MEMORY_CONFIG["summary_max_chars"],
+            )
 
         # 添加短期记忆
         if recent_history:
@@ -176,7 +214,7 @@ class SwarmCoordinator:
                 {"role": msg.get("role", ""), "content": _shorten_text(msg.get("content", ""), 300)}
                 for msg in recent_history
             ]
-            logger.info(f"Loaded {len(recent_history)} recent messages from short-term memory")
+            logger.info(f"Loaded {len(recent_history)} recent user-visible messages")
 
         # 添加长期记忆
         if similar_memories:
@@ -188,6 +226,10 @@ class SwarmCoordinator:
                 for mem in similar_memories
             ]
             logger.info(f"Found {len(similar_memories)} similar historical cases from long-term memory")
+
+        logger.info(
+            f"MemoryGate: scope={memory_decision.scope}, reason={memory_decision.reason}"
+        )
 
         # Step 1: LeadAgent 分解任务
         assessment = await self.lead_agent.assess_and_decompose(question, enhanced_context)
@@ -246,9 +288,6 @@ class SwarmCoordinator:
             )
             final_answer = result.get('answer', '')
 
-            # Swarm 模式已经在 _process_with_swarm 中保存了长期记忆，直接返回
-            return result
-
         else:
             # 0个任务或Swarm关闭 → 降级到 ConsultationAgent
             if len(subtasks) == 0:
@@ -269,26 +308,52 @@ class SwarmCoordinator:
                 'session_id': session_id
             })
 
-        # ===== 统一的记忆保存（非 Swarm 模式）=====
+        # Store exactly one user-visible turn, regardless of single/Swarm mode.
         end_time = datetime.now()
+        self.short_term_memory.add_turn(
+            session_id=session_id,
+            user_content=question,
+            assistant_content=final_answer,
+        )
 
-        # 注意：短期记忆已经在 Agent Loop 中保存了，这里不需要重复保存
-
-        # 保存到长期记忆
-        try:
-            self.long_term_memory.add_session_summary(
+        compaction = await self.memory_compactor.compact_if_needed(
+            self.short_term_memory,
+            session_id,
+        )
+        long_term_write_scheduled = False
+        if self._should_write_long_term(question, compaction):
+            memory_answer = final_answer
+            memory_type = "durable_fact_candidate"
+            if compaction.get("compacted"):
+                memory_answer = json.dumps(
+                    compaction.get("rolling_summary", {}),
+                    ensure_ascii=False,
+                )
+                memory_type = "rolling_summary"
+            self._schedule_long_term_write(
                 session_id=session_id,
                 question=question,
-                answer=final_answer,
+                answer=memory_answer,
+                user_id=resolved_user_id,
+                memory_type=memory_type,
                 metadata={
                     "mode": mode,
                     "subtasks_count": len(subtasks),
                     "total_time": (end_time - start_time).total_seconds(),
-                }
+                    "summary_version": compaction.get("summary_version", 0),
+                },
             )
-            logger.info(f"Saved to long-term memory (session={session_id}, mode={mode})")
-        except Exception as e:
-            logger.error(f"Failed to save to long-term memory: {e}")
+            long_term_write_scheduled = True
+
+        result["memory"] = {
+            "decision": memory_decision.to_dict(),
+            "compaction": {
+                key: value for key, value in compaction.items()
+                if key != "rolling_summary"
+            },
+            "long_term_results": len(similar_memories),
+            "long_term_write_scheduled": long_term_write_scheduled,
+        }
 
         return result
 
@@ -312,6 +377,7 @@ class SwarmCoordinator:
 
         # 创建 SharedContext
         shared_context = SharedContext(session_id=session_id)
+        shared_context.memory_pool["memory_snapshot"] = dict(context or {})
 
         # 附加 SharedContext 到所有 Worker
         for worker in self.worker_pool:
@@ -382,29 +448,6 @@ class SwarmCoordinator:
             self.session_manager.save_summary(summary)
         except Exception as e:
             logger.error(f"Failed to generate session summary: {e}")
-
-        # 注意：短期记忆已经在 Agent Loop 中保存了，这里不需要重复保存
-        # Agent Loop 保存了完整的对话历史（user + assistant + tool messages）
-
-        # 保存到 Mem0 长期记忆
-        try:
-            # 保存会话总结
-            self.long_term_memory.add_session_summary(
-                session_id=session_id,
-                question=question,
-                answer=final_answer,
-                metadata={
-                    "mode": "swarm",
-                    "agents_count": len(shared_context.agent_contributions),
-                    "total_time": (end_time - start_time).total_seconds(),
-                    "timeout_occurred": timeout_occurred
-                }
-            )
-
-            logger.info(f"Saved to Mem0 long-term memory (session={session_id})")
-
-        except Exception as e:
-            logger.error(f"Failed to save to Mem0: {e}")
 
         # 发布 Swarm 完成事件
         shared_context.publish_event(Event(
@@ -489,6 +532,64 @@ class SwarmCoordinator:
         except Exception as e:
             logger.error(f"{worker.agent_id}: Error in {subtask.type}: {e}")
 
+    @staticmethod
+    def _should_write_long_term(question: str, compaction: Dict[str, Any]) -> bool:
+        """Persist only summaries or turns likely to contain durable user facts."""
+        if compaction.get("compacted"):
+            return True
+        durable_fact_cues = (
+            "确诊", "患有", "病史", "过敏", "长期服用", "一直在吃", "手术史",
+            "家族史", "检查显示", "化验显示", "慢性病", "植入", "怀孕",
+        )
+        return any(cue in question for cue in durable_fact_cues)
+
+    def _schedule_long_term_write(self, **kwargs) -> None:
+        if not self.long_term_memory.enabled:
+            return
+        task = asyncio.create_task(
+            self.long_term_memory.add_session_summary_async(**kwargs)
+        )
+        self._memory_write_tasks.add(task)
+        task.add_done_callback(self._memory_write_tasks.discard)
+
+    async def flush_memory_writes(self) -> None:
+        pending = list(self._memory_write_tasks)
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
+
+    async def close_session(
+        self,
+        session_id: str,
+        user_id: Optional[str] = None,
+    ) -> None:
+        """Persist one final episodic summary and flush background writes."""
+        snapshot = self.short_term_memory.get_memory_snapshot(
+            session_id=session_id,
+            recent_turns=MEMORY_CONFIG["recent_turns"],
+        )
+        if self.long_term_memory.enabled and (
+            snapshot["rolling_summary"] or snapshot["recent_history"]
+        ):
+            recent_text = "\n".join(
+                f"{msg.get('role')}: {msg.get('content', '')}"
+                for msg in snapshot["recent_history"]
+            )
+            summary_text = json.dumps(
+                snapshot["rolling_summary"], ensure_ascii=False
+            )
+            self._schedule_long_term_write(
+                session_id=session_id,
+                question="会话结束摘要",
+                answer=f"滚动摘要：{summary_text}\n最近对话：{recent_text}",
+                user_id=user_id or self.default_user_id,
+                memory_type="session_summary",
+                metadata={
+                    "summary_version": snapshot["summary_version"],
+                    "reason": "session_close",
+                },
+            )
+        await self.flush_memory_writes()
+
     def _extract_suggestions(self, final_answer: str) -> List[str]:
         """从最终答案中提取建议（简化实现）"""
         suggestions = []
@@ -514,7 +615,8 @@ async def process_with_swarm(
     question: str,
     context: Optional[Dict[str, Any]] = None,
     enable_swarm: bool = True,
-    session_id: Optional[str] = None
+    session_id: Optional[str] = None,
+    user_id: Optional[str] = None,
 ) -> Dict[str, Any]:
     """
     便捷函数：使用 Swarm 处理问题
@@ -529,4 +631,12 @@ async def process_with_swarm(
         处理结果
     """
     coordinator = SwarmCoordinator(enable_swarm=enable_swarm)
-    return await coordinator.process(question, context, session_id=session_id)
+    result = await coordinator.process(
+        question,
+        context,
+        session_id=session_id,
+        user_id=user_id,
+    )
+    # One-shot callers do not own a persistent Coordinator, so flush writes.
+    await coordinator.flush_memory_writes()
+    return result

@@ -15,6 +15,8 @@ from .short_term import (
 from .long_term import (
     LongTermMemory
 )
+from .conversation_compactor import ConversationCompactor
+from .memory_gate import MemoryDecision, MemoryGate
 
 # Harness Engineering: 熵管理
 from .entropy_manager import (
@@ -42,6 +44,9 @@ __all__ = [
     'ShortTermMemory',
     'ConversationHistory',
     'LongTermMemory',
+    'ConversationCompactor',
+    'MemoryDecision',
+    'MemoryGate',
     # Harness Engineering: 熵管理
     'MemoryEntropyManager',
     # 本地持久化类

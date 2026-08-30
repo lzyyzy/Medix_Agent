@@ -1,219 +1,192 @@
-"""
-长期记忆：基于 Mem0 的跨会话记忆管理
-
-功能：
-- 使用 Mem0 API 存储会话总结
-- 向量相似度搜索历史会话
-- 支持多用户和多 Agent
-
-Mem0 优势：
-- 自动向量化和相似度搜索
-- 云端或本地 Qdrant 存储
-- 内置去重和摘要
-"""
-from typing import Dict, List, Any, Optional
+"""Cross-session user memory backed by the Mem0 cloud client."""
+import asyncio
 from datetime import datetime
+from typing import Any, Dict, List, Optional
+
 from loguru import logger
-import os
-import sys
 
-# Harness Engineering: 熵管理
 try:
-    from .entropy_manager import MemoryEntropyManager
-    ENTROPY_ENABLED = True
+    from config import MEMORY_CONFIG, MEM0_CONFIG
 except ImportError:
-    logger.warning("EntropyManager not found, running without entropy management")
-    ENTROPY_ENABLED = False
-
-# 加载上层目录的config.py
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-try:
-    from config import MEM0_CONFIG
-except ImportError:
-    MEM0_CONFIG = None
+    MEMORY_CONFIG = {"default_user_id": "local_user"}
+    MEM0_CONFIG = {"api_key": ""}
 
 try:
     from mem0 import MemoryClient
+
     MEM0_AVAILABLE = True
 except ImportError:
     MEM0_AVAILABLE = False
-    logger.warning("mem0ai not installed. Long-term memory disabled. Install with: pip install mem0ai")
+    logger.warning("mem0ai not installed; long-term memory is disabled")
+
+try:
+    from .entropy_manager import MemoryEntropyManager
+except ImportError:
+    MemoryEntropyManager = None
 
 
 class LongTermMemory:
-    """
-    长期记忆管理器（基于 Mem0）
-
-    功能：
-    1. 存储会话总结到 Mem0
-    2. 搜索相似历史会话（向量相似度）
-
-    使用场景：
-    - 会话结束后保存总结
-    - 会话开始前检索相似案例
-    """
+    """Store selected durable facts and episodic summaries in Mem0."""
 
     def __init__(self, config: Optional[Dict[str, Any]] = None):
-        """
-        初始化长期记忆管理器
+        self.enabled = False
+        self.mem0 = None
+        self.default_user_id = str(
+            (config or {}).get("default_user_id")
+            or MEMORY_CONFIG.get("default_user_id")
+            or "local_user"
+        )
+        # Mem0's client is synchronous. Serialize background writes so summaries
+        # from one session reach the service in their original order.
+        self._write_lock: Optional[asyncio.Lock] = None
+        self.entropy_manager = MemoryEntropyManager() if MemoryEntropyManager else None
 
-        Args:
-            config: Mem0 配置字典，包含 api_key 等配置
-        """
         if not MEM0_AVAILABLE:
-            self.enabled = False
-            logger.warning("Mem0 not available. Long-term memory disabled.")
             return
 
-        self.enabled = True
-
-        # Harness Engineering: 熵管理器
-        self.entropy_manager = MemoryEntropyManager() if ENTROPY_ENABLED else None
-        if ENTROPY_ENABLED:
-            logger.debug("✅ Entropy management enabled for long-term memory")
+        mem0_api_key = (
+            (config or {}).get("api_key")
+            or MEM0_CONFIG.get("api_key")
+            or ""
+        )
+        if not mem0_api_key:
+            logger.warning("MEM0_API_KEY is missing; long-term memory is disabled")
+            return
 
         try:
-            # 获取 API key（优先级：config参数 > 全局config.py > 环境变量）
-            mem0_api_key = None
-
-            # 1. 从参数config获取
-            if config and "api_key" in config:
-                mem0_api_key = config["api_key"]
-            # 2. 从全局config.py获取
-            elif MEM0_CONFIG and "api_key" in MEM0_CONFIG:
-                mem0_api_key = MEM0_CONFIG["api_key"]
-            # 3. 从环境变量获取
-            else:
-                mem0_api_key = os.getenv("MEM0_API_KEY")
-
-            if not mem0_api_key:
-                raise ValueError("MEM0_API_KEY not found. Set it in /Users/saintgeo/Desktop/self-learn/swarm/config.py")
-
-            # 初始化 Mem0 云服务客户端
             self.mem0 = MemoryClient(api_key=mem0_api_key)
+            self.enabled = True
             logger.info("LongTermMemory initialized with Mem0 cloud service")
-
-        except Exception as e:
-            logger.warning(f"Failed to initialize Mem0: {e}")
-            logger.warning("Long-term memory disabled. System will work without Mem0.")
-            logger.info("To enable Mem0: set MEM0_API_KEY in /Users/saintgeo/Desktop/self-learn/swarm/config.py")
-            self.enabled = False
+        except Exception as exc:
+            logger.warning(f"Failed to initialize Mem0; long-term memory disabled: {exc}")
 
     def add_session_summary(
         self,
         session_id: str,
         question: str,
         answer: str,
-        metadata: Optional[Dict[str, Any]] = None
+        metadata: Optional[Dict[str, Any]] = None,
+        user_id: Optional[str] = None,
+        memory_type: str = "episodic_summary",
     ) -> Optional[str]:
-        """
-        添加会话总结到 Mem0
-
-        Args:
-            session_id: 会话ID
-            question: 用户问题
-            answer: 系统回答
-            metadata: 额外元数据（复杂度、时间等）
-
-        Returns:
-            记忆ID，失败返回 None
-        """
-        if not self.enabled:
+        if not self.enabled or not self.mem0:
             return None
 
+        resolved_user_id = self._resolve_user_id(user_id)
+        memory_text = f"问题：{question}\n回答：{str(answer or '')[:1800]}"
+        memory_metadata = {
+            "type": memory_type,
+            "session_id": session_id,
+            "timestamp": datetime.now().isoformat(),
+            **(metadata or {}),
+        }
         try:
-            # 构建记忆文本（包含问题和答案摘要）
-            memory_text = f"问题：{question}\\n回答：{answer[:500]}..."
-
-            # 添加到 Mem0
             result = self.mem0.add(
                 messages=[{"role": "user", "content": memory_text}],
-                user_id="medix_user",  # 固定用户ID（可扩展为多用户）
-                metadata={
-                    "type": "session_summary",
-                    "session_id": session_id,
-                    "timestamp": datetime.now().isoformat(),
-                    **(metadata or {})
-                }
+                user_id=resolved_user_id,
+                metadata=memory_metadata,
             )
-
-            # 提取记忆ID
-            if isinstance(result, dict):
-                memory_id = result.get("id", result.get("results", [{}])[0].get("id"))
-            else:
-                memory_id = str(result)
-
-            logger.info(f"Added session summary to Mem0: {memory_id}")
+            memory_id = self._extract_memory_id(result)
+            logger.info(
+                f"Added {memory_type} to Mem0: memory_id={memory_id}, "
+                f"user_id={resolved_user_id}, session={session_id}"
+            )
             return memory_id
-
-        except Exception as e:
-            logger.error(f"Failed to add session summary to Mem0: {e}")
+        except Exception as exc:
+            logger.error(f"Failed to add long-term memory: {exc}")
             return None
+
+    async def add_session_summary_async(self, **kwargs) -> Optional[str]:
+        """Run the synchronous Mem0 SDK outside the event-loop thread."""
+        if self._write_lock is None:
+            self._write_lock = asyncio.Lock()
+        async with self._write_lock:
+            return await asyncio.to_thread(self.add_session_summary, **kwargs)
 
     def search_similar_sessions(
         self,
         query: str,
-        limit: int = 5
+        limit: int = 5,
+        user_id: Optional[str] = None,
+        exclude_session_id: Optional[str] = None,
+        min_score: float = 0.0,
     ) -> List[Dict[str, Any]]:
-        """
-        搜索相似的历史会话（向量相似度搜索，自动去重）
-
-        Args:
-            query: 查询文本（通常是用户问题）
-            limit: 返回结果数量
-
-        Returns:
-            相似会话列表，每个包含 memory_id、content、score、metadata
-        """
-        if not self.enabled:
+        if not self.enabled or not self.mem0:
             return []
 
+        resolved_user_id = self._resolve_user_id(user_id)
+        request_limit = max(limit * 3, limit)
         try:
             results = self.mem0.search(
                 query=query,
-                user_id="medix_user",
-                limit=limit * 2  # 多获取一些以便去重后有足够结果
+                user_id=resolved_user_id,
+                limit=request_limit,
             )
-
-            # 添加调试日志
-            logger.debug(f"Mem0 search called with limit={limit * 2}")
-
-            # 格式化结果
-            formatted_results = []
-
-            # 处理不同格式的 Mem0 返回值
-            if isinstance(results, dict):
-                results_list = results.get("results", [])
-                logger.debug(f"Mem0 returned dict with {len(results_list)} results (requested limit={limit * 2})")
-            elif isinstance(results, list):
-                results_list = results
-                logger.debug(f"Mem0 returned list with {len(results_list)} results (requested limit={limit * 2})")
-            else:
+            results_list = results.get("results", []) if isinstance(results, dict) else results
+            if not isinstance(results_list, list):
                 results_list = []
 
+            formatted: List[Dict[str, Any]] = []
             for result in results_list:
-                formatted_results.append({
+                metadata = result.get("metadata", {}) or {}
+                if exclude_session_id and metadata.get("session_id") == exclude_session_id:
+                    continue
+                score = self._safe_float(result.get("score", 0.0))
+                if score < min_score:
+                    continue
+                formatted.append({
                     "memory_id": result.get("id", "unknown"),
                     "content": result.get("memory", result.get("text", "")),
-                    "score": result.get("score", 0.0),
-                    "metadata": result.get("metadata", {}),
-                    "timestamp": result.get("metadata", {}).get("timestamp")
+                    "score": score,
+                    "metadata": metadata,
+                    "timestamp": metadata.get("timestamp"),
                 })
 
-            # Harness Engineering: 熵管理 - 去重相似会话
-            if self.entropy_manager and len(formatted_results) > 0:
-                formatted_results = self.entropy_manager.deduplicate_sessions(formatted_results)
-                
-
-            # 限制返回数量
-            formatted_results = formatted_results[:limit]
-
-            logger.info(f"Found {len(formatted_results)} similar sessions for query: {query[:50]}...")
-            return formatted_results
-
-        except Exception as e:
-            logger.error(f"Failed to search similar sessions: {e}")
+            if self.entropy_manager and formatted:
+                formatted = self.entropy_manager.deduplicate_sessions(formatted)
+            formatted = sorted(formatted, key=lambda item: item["score"], reverse=True)[:limit]
+            logger.info(
+                f"Found {len(formatted)} long-term memories for user={resolved_user_id}: "
+                f"{query[:50]}..."
+            )
+            return formatted
+        except Exception as exc:
+            logger.error(f"Failed to search long-term memory: {exc}")
             return []
 
+    async def search_similar_sessions_async(self, **kwargs) -> List[Dict[str, Any]]:
+        return await asyncio.to_thread(self.search_similar_sessions, **kwargs)
 
+    def update_memory(self, memory_id: str, data: str) -> bool:
+        if not self.enabled or not self.mem0:
+            return False
+        try:
+            self.mem0.update(memory_id=memory_id, data=data)
+            return True
+        except Exception as exc:
+            logger.error(f"Failed to update Mem0 memory {memory_id}: {exc}")
+            return False
 
+    def _resolve_user_id(self, user_id: Optional[str]) -> str:
+        resolved = str(user_id or self.default_user_id).strip()
+        if not resolved:
+            raise ValueError("user_id must not be empty")
+        return resolved
+
+    @staticmethod
+    def _extract_memory_id(result: Any) -> Optional[str]:
+        if not isinstance(result, dict):
+            return str(result) if result is not None else None
+        if result.get("id"):
+            return str(result["id"])
+        entries = result.get("results", [])
+        if entries and isinstance(entries[0], dict) and entries[0].get("id"):
+            return str(entries[0]["id"])
+        return None
+
+    @staticmethod
+    def _safe_float(value: Any) -> float:
+        try:
+            return float(value or 0.0)
+        except (TypeError, ValueError):
+            return 0.0

@@ -13,7 +13,7 @@ from loguru import logger
 project_root = Path(__file__).parent
 sys.path.insert(0, str(project_root))
 
-from swarm import process_with_swarm
+from swarm import SwarmCoordinator
 
 
 def setup_stdio_encoding():
@@ -62,6 +62,7 @@ async def interactive_mode():
     from datetime import datetime
     session_id = f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{str(uuid.uuid4())[:8]}"
     logger.info(f"Interactive session started with session_id: {session_id}")
+    coordinator = SwarmCoordinator()
 
     while True:
         try:
@@ -94,7 +95,7 @@ async def interactive_mode():
 
             # 记录开始时间
             start_time = time.time()
-            result = await process_with_swarm(user_input, session_id=session_id)
+            result = await coordinator.process(user_input, session_id=session_id)
             end_time = time.time()
 
             # 计算执行时间
@@ -139,6 +140,8 @@ async def interactive_mode():
         except Exception as e:
             logger.error(f"处理请求时出错: {e}")
             print(f"\n❌ 抱歉，处理您的问题时出现错误：{e}\n")
+
+    await coordinator.close_session(session_id)
 
 
 def main():

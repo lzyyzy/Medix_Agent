@@ -3,6 +3,7 @@ Agent基类
 支持 LLM 驱动的 Skill 调用 + Swarm 协作
 """
 from abc import ABC, abstractmethod
+import json
 from typing import Dict, Any, Optional, List
 from loguru import logger
 
@@ -85,13 +86,17 @@ class BaseAgent(ABC):
         Returns:
             格式化后的用户消息
         """
-        # 默认实现
-        if 'question' in input_data:
-            return input_data['question']
-        elif 'query' in input_data:
-            return input_data['query']
-        else:
+        question = input_data.get('question', input_data.get('query'))
+        if question is None:
             return str(input_data)
+        context = input_data.get('context') or {}
+        if not context:
+            return str(question)
+        return (
+            "会话背景：\n"
+            f"{json.dumps(context, ensure_ascii=False)}\n\n"
+            f"当前任务：{question}"
+        )
 
     async def post_process_result(
         self,
@@ -157,5 +162,9 @@ class BaseAgent(ABC):
             'subtask_id': subtask.id,
             'subtask_type': subtask.type
         }
+        if self.shared_context:
+            memory_snapshot = self.shared_context.memory_pool.get("memory_snapshot", {})
+            if memory_snapshot:
+                input_data["context"] = memory_snapshot
 
         return await self.run_loop(input_data)

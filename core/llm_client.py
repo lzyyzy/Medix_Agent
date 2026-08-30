@@ -57,8 +57,24 @@ class LLMClient:
             self.model_name = self.config["model_name"]
             self.temperature = self.config.get("temperature", 0.7)
             self.max_tokens = self.config.get("max_tokens", 8192)
+            self.thinking_type = self.config.get("thinking_type")
         else:
             raise ValueError(f"Unknown model type: {model_type}")
+
+    def _is_deepseek(self) -> bool:
+        """Return whether the configured endpoint/model is DeepSeek."""
+        model_name = str(getattr(self, "model_name", "")).lower()
+        base_url = str(self.config.get("base_url", "")).lower()
+        return "deepseek" in model_name or "deepseek" in base_url
+
+    def _apply_provider_options(self, request_params: Dict[str, Any]) -> Dict[str, Any]:
+        """Apply provider-specific OpenAI-compatible options."""
+        thinking_type = str(self.thinking_type or "").strip().lower()
+        if self._is_deepseek() and thinking_type and thinking_type != "default":
+            extra_body = dict(request_params.get("extra_body") or {})
+            extra_body.setdefault("thinking", {"type": thinking_type})
+            request_params["extra_body"] = extra_body
+        return request_params
 
     async def _create_completion_with_retry(
         self,
@@ -69,6 +85,7 @@ class LLMClient:
         """Create a chat completion and retry transient empty/provider failures."""
         for attempt in range(max_retries):
             try:
+                self._apply_provider_options(request_params)
                 response = await self.client.chat.completions.create(**request_params)
                 if not getattr(response, "choices", None):
                     raise ValueError("LLM response missing choices")
@@ -105,13 +122,15 @@ class LLMClient:
             try:
                 logger.debug(f"Calling LLM ({self.model_type}) with {len(messages)} messages")
 
-                response = await self.client.chat.completions.create(
-                    model=self.model_name,
-                    messages=messages,
-                    temperature=temperature,
-                    max_tokens=max_tokens,
+                request_params = {
+                    "model": self.model_name,
+                    "messages": messages,
+                    "temperature": temperature,
+                    "max_tokens": max_tokens,
                     **kwargs
-                )
+                }
+                self._apply_provider_options(request_params)
+                response = await self.client.chat.completions.create(**request_params)
 
                 if not getattr(response, "choices", None):
                     raise ValueError("LLM response missing choices")

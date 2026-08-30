@@ -42,9 +42,10 @@ class MemoryEntropyManager:
             return []
 
         unique_messages = []
-        seen_hashes = {}
+        seen_hashes = set()
 
-        for msg in messages:
+        # Walk backwards so an exact duplicate keeps its newest occurrence.
+        for msg in reversed(messages):
             content = msg.get("content", "")
             role = msg.get("role", "")
 
@@ -53,7 +54,7 @@ class MemoryEntropyManager:
 
             if content_hash not in seen_hashes:
                 unique_messages.append(msg)
-                seen_hashes[content_hash] = msg
+                seen_hashes.add(content_hash)
             else:
                 logger.debug(f"🗑️ Deduplicated message: {content[:30]}...")
 
@@ -61,7 +62,7 @@ class MemoryEntropyManager:
         if removed_count > 0:
             logger.info(f"🗑️ Removed {removed_count} duplicate messages")
 
-        return unique_messages
+        return list(reversed(unique_messages))
 
     def deduplicate_sessions(self, sessions: List[Dict[str, Any]]) -> List[Dict]:
         """
@@ -86,10 +87,13 @@ class MemoryEntropyManager:
             # 提取关键内容
             question = session.get("question", "")
             summary = session.get("summary", "")
-            content = f"{question}:{summary}"
+            content = session.get("content", "")
+            dedup_text = f"{question}:{summary}:{content}".strip(":")
+            if not dedup_text:
+                dedup_text = str(session.get("memory_id", ""))
 
             # 生成哈希
-            content_hash = hashlib.md5(content.encode()).hexdigest()
+            content_hash = hashlib.md5(dedup_text.encode()).hexdigest()
 
             if content_hash not in seen_hashes:
                 unique_sessions.append(session)
