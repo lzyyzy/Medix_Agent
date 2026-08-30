@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 from statistics import median
@@ -117,6 +118,107 @@ def score_retrieval_case(case: Dict[str, Any], hits: List[Dict[str, Any]]) -> Di
             }
             for i, hit in enumerate(hits[:3], 1)
         ],
+    }
+
+
+def _retrieval_doc_key(hit: Dict[str, Any]) -> str:
+    metadata = hit.get("metadata") or {}
+    return str(
+        metadata.get("filename")
+        or metadata.get("doc_id")
+        or hit.get("id")
+        or ""
+    )
+
+
+def collapse_ranked_chunks(hits: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """Collapse overlapping chunks to their first-ranked source document."""
+    documents: List[Dict[str, Any]] = []
+    seen = set()
+    for chunk_rank, hit in enumerate(hits, 1):
+        doc_key = _retrieval_doc_key(hit)
+        if not doc_key or doc_key in seen:
+            continue
+        seen.add(doc_key)
+        item = dict(hit)
+        item["doc_key"] = doc_key
+        item["first_chunk_rank"] = chunk_rank
+        documents.append(item)
+    return documents
+
+
+def _dcg(grades: Sequence[float], k: int) -> float:
+    return sum(
+        (2 ** float(grade) - 1) / math.log2(rank + 1)
+        for rank, grade in enumerate(grades[:k], 1)
+    )
+
+
+def score_ranked_retrieval_case(
+    case: Dict[str, Any],
+    hits: List[Dict[str, Any]],
+    cutoffs: Sequence[int] = (1, 3, 5),
+) -> Dict[str, Any]:
+    """Score source-document ranking against explicit graded relevance labels."""
+    raw_qrels = case.get("qrels") or {}
+    qrels = {str(key): float(value) for key, value in raw_qrels.items() if float(value) > 0}
+    if not qrels:
+        raise ValueError(f"Retrieval case {case.get('id')} has no positive qrels")
+
+    ranked_docs = collapse_ranked_chunks(hits)
+    ranked_keys = [item["doc_key"] for item in ranked_docs]
+    relevant = set(qrels)
+    metrics: Dict[str, float] = {}
+
+    for k in cutoffs:
+        retrieved = ranked_keys[:k]
+        relevant_count = sum(1 for key in retrieved if key in relevant)
+        metrics[f"recall_at_{k}"] = relevant_count / len(relevant)
+        metrics[f"precision_at_{k}"] = relevant_count / k
+        metrics[f"hit_at_{k}"] = float(relevant_count > 0)
+
+    first_relevant_rank = next(
+        (rank for rank, key in enumerate(ranked_keys[:10], 1) if key in relevant),
+        None,
+    )
+    metrics["mrr_at_10"] = 1.0 / first_relevant_rank if first_relevant_rank else 0.0
+
+    actual_grades = [qrels.get(key, 0.0) for key in ranked_keys]
+    ideal_grades = sorted(qrels.values(), reverse=True)
+    ideal_dcg = _dcg(ideal_grades, 5)
+    metrics["ndcg_at_5"] = _dcg(actual_grades, 5) / ideal_dcg if ideal_dcg else 0.0
+
+    return {
+        "id": case["id"],
+        "category": case.get("category"),
+        "query": case["query"],
+        "qrels": raw_qrels,
+        "metrics": {key: round(value, 6) for key, value in metrics.items()},
+        "first_relevant_rank": first_relevant_rank,
+        "ranked_documents": [
+            {
+                "rank": rank,
+                "doc_key": item["doc_key"],
+                "grade": raw_qrels.get(item["doc_key"], 0),
+                "first_chunk_rank": item["first_chunk_rank"],
+                "score": round(float(item.get("score", 0.0)), 6),
+                "retrieval_sources": item.get("retrieval_sources", []),
+            }
+            for rank, item in enumerate(ranked_docs[:10], 1)
+        ],
+    }
+
+
+def aggregate_ranking_metrics(results: List[Dict[str, Any]]) -> Dict[str, float]:
+    if not results:
+        return {}
+    metric_names = list(results[0].get("metrics", {}))
+    return {
+        name: round(
+            sum(float(result["metrics"].get(name, 0.0)) for result in results) / len(results),
+            4,
+        )
+        for name in metric_names
     }
 
 

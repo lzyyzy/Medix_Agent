@@ -15,9 +15,10 @@ from typing import Any, Dict, List
 
 from evals.metrics import (
     aggregate_boolean,
+    aggregate_ranking_metrics,
     load_jsonl,
     safety_check,
-    score_retrieval_case,
+    score_ranked_retrieval_case,
     write_json,
 )
 
@@ -35,24 +36,38 @@ def run_retrieval_eval(limit: int | None = None) -> Dict[str, Any]:
     from knowledge.milvus_kb import MedicalKnowledgeBase
 
     kb = MedicalKnowledgeBase()
-    results: List[Dict[str, Any]] = []
+    results_by_retriever: Dict[str, List[Dict[str, Any]]] = {
+        "vector": [],
+        "bm25": [],
+        "hybrid": [],
+    }
 
     for case in cases:
-        hits = kb.search(case["query"], top_k=3, filter_type=None)
-        results.append(score_retrieval_case(case, hits))
-
-    type_hits = aggregate_boolean(results, "top3_type_hit")
-    keyword_hits = aggregate_boolean(results, "top3_keyword_hit")
-    combined = aggregate_boolean(results, "passed")
+        retriever_hits = {
+            "vector": kb.search(case["query"], top_k=30, filter_type=None),
+            "bm25": kb.bm25_search(case["query"], top_k=30, filter_type=None),
+            "hybrid": kb.hybrid_search(
+                case["query"],
+                top_k=30,
+                filter_type=None,
+                vector_top_k=30,
+                bm25_top_k=30,
+            ),
+        }
+        for retriever, hits in retriever_hits.items():
+            results_by_retriever[retriever].append(
+                score_ranked_retrieval_case(case, hits)
+            )
 
     return {
         "suite": "retrieval",
+        "evaluation_level": "source_document",
+        "qrel_grades": {"3": "direct", "2": "supporting", "1": "partially_relevant"},
         "summary": {
-            "top3_type_hit": type_hits,
-            "top3_keyword_hit": keyword_hits,
-            "combined_top3_hit": combined,
+            retriever: aggregate_ranking_metrics(results)
+            for retriever, results in results_by_retriever.items()
         },
-        "cases": results,
+        "cases_by_retriever": results_by_retriever,
     }
 
 

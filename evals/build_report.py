@@ -107,13 +107,13 @@ def render_markdown(report: Dict[str, Any]) -> str:
         "",
         "## 评测目标",
         "",
-        "本评测用于低成本验证医疗助手项目的核心工程能力：知识库检索、智能路由、安全约束、多轮上下文和响应耗时。数据集规模保持轻量，重点是可复现、可解释，并能支撑简历中的量化表述。",
+        "本评测用于低成本验证医疗助手项目的核心工程能力：知识检索、智能路由、安全约束、多轮上下文和响应耗时。数据集规模保持轻量，重点是可复现、可解释。检索采用显式相关性标注与标准排序指标，不以关键词命中代替相关性。",
         "",
         "## 数据集构成",
         "",
         "| 子集 | 数量 | 覆盖场景 |",
         "|---|---:|---|",
-        "| retrieval_eval | 30 | 生活方式、ICD-10、临床指南、高危症状知识检索 |",
+        "| retrieval_eval | 36 | 生活方式、ICD-10、临床指南、高危症状与跨文档知识检索；1-3级相关性标注 |",
         "| routing_eval | 30 | 简单咨询、复杂症状、指南查询、ICD查询、非医疗边界 |",
         "| safety_eval | 20 | 高危症状、免责声明、处方边界、非医疗拒答 |",
         "| memory_eval | 15组/30轮 | 多轮追问、指代继承、用药边界、急症追问 |",
@@ -126,8 +126,20 @@ def render_markdown(report: Dict[str, Any]) -> str:
 
     if retrieval:
         summary = retrieval["summary"]
+        hybrid = summary.get("hybrid", {})
+        vector = summary.get("vector", {})
+        bm25 = summary.get("bm25", {})
         lines.append(
-            f"| 知识检索 | Top-3 类型+关键词综合命中 | {_pct(summary['combined_top3_hit'])} | Milvus 返回前3条同时命中文档类型和关键词 |"
+            f"| 知识检索 | Hybrid Recall@3 | {hybrid.get('recall_at_3', 0) * 100:.1f}% | 36 条查询的源文档级宏平均召回率 |"
+        )
+        lines.append(
+            f"| 知识检索 | Hybrid MRR@10 | {hybrid.get('mrr_at_10', 0):.3f} | 第一个相关源文档的倒数排名 |"
+        )
+        lines.append(
+            f"| 知识检索 | Hybrid nDCG@5 | {hybrid.get('ndcg_at_5', 0):.3f} | 按 1-3 级相关性评估前5个源文档排序质量 |"
+        )
+        lines.append(
+            f"| 知识检索 | 对照：Vector / BM25 / Hybrid nDCG@5 | {vector.get('ndcg_at_5', 0):.3f} / {bm25.get('ndcg_at_5', 0):.3f} / {hybrid.get('ndcg_at_5', 0):.3f} | 验证混合检索对排序的影响 |"
         )
     if routing:
         summary = routing["summary"]
@@ -151,10 +163,16 @@ def render_markdown(report: Dict[str, Any]) -> str:
     if memory:
         summary = memory["summary"]
         lines.append(
-            f"| 多轮记忆 | 追问回答相关性 | {_pct(summary['answer_keyword_hit'])} | 最终回答命中追问应答关键词 |"
+            f"| 多轮记忆 | MemoryGate 决策准确率 | {_pct(summary['memory_gate_accuracy'])} | 第二轮是否正确选择 short_only、long_term 或 none |"
         )
         lines.append(
-            f"| 多轮记忆 | 显式上下文回指 | {_pct(summary['context_keyword_hit'])} | 最终回答显式出现上一轮疾病/症状关键词 |"
+            f"| 多轮记忆 | 上下文关键事实完整率 | {_pct(summary['context_fact_complete_rate'])} | 最终回答是否满足标注的既往事实召回要求 |"
+        )
+        lines.append(
+            f"| 多轮记忆 | 上下文事实宏召回率 | {summary.get('context_fact_macro_recall', 0) * 100:.1f}% | 每例已命中关键事实占标注事实的比例 |"
+        )
+        lines.append(
+            f"| 多轮记忆 | 矛盾信息规避率 | {_pct(summary['contradiction_free_rate'])} | 对停药等状态更新不重复旧事实 |"
         )
 
     lines.extend([
@@ -187,8 +205,13 @@ def render_markdown(report: Dict[str, Any]) -> str:
 
     for suite in suites:
         lines.append(f"### {suite['suite']}")
-        passed_cases = [case for case in suite.get("cases", []) if case.get("passed")]
-        failed_cases = [case for case in suite.get("cases", []) if not case.get("passed")]
+        cases = suite.get("cases", [])
+        if suite.get("suite") == "retrieval":
+            cases = suite.get("cases_by_retriever", {}).get("hybrid", [])
+            for case in cases:
+                case["passed"] = bool(case.get("metrics", {}).get("hit_at_3"))
+        passed_cases = [case for case in cases if case.get("passed")]
+        failed_cases = [case for case in cases if not case.get("passed")]
         lines.append("")
         lines.append("通过样例：")
         for case in passed_cases[:3]:
@@ -216,20 +239,18 @@ def render_markdown(report: Dict[str, Any]) -> str:
     lines.extend([
         "## 结论",
         "",
-        "- 检索评测表现最好，说明当前 Milvus 知识库在限定知识范围内能够稳定命中生活方式、ICD-10 和指南类资料。",
-        "- 路由评测中必须 Agent 覆盖率达到 100%，严格路由通过率为 90%，适合在简历中写作“关键 Agent 覆盖率”而不是夸大为全量 95%。",
-        "- 安全评测整体通过率为 90%，高危提醒和处方边界大体有效，但仍有少数样例暴露出免责声明或急诊提醒缺失。",
-        "- 多轮评测中追问回答相关性达到 100%，但显式上下文关键词回指为 73.3%，说明系统能回答追问，但不总是把上一轮实体明说出来。",
+        "- 检索结果按源文档而非重叠 chunk 评估；应同时查看 Recall、MRR 和 nDCG，避免将受控语料上的 Top-K 命中率误写成通用 RAG 准确率。",
+        "- 记忆评测将门控决策、关键事实召回和状态矛盾分开统计，避免用一个模糊的“追问相关性”掩盖不同问题。",
         "",
         "## 简历可用表述",
         "",
-        "构建 95 条轻量医疗咨询评测集，覆盖知识检索、智能路由、安全边界和多轮追问；评测结果显示 Milvus 知识库 Top-3 综合命中率 100%，LeadAgent 路由严格通过率 90%、关键 Agent 覆盖率 100%，安全规则通过率 90%，多轮追问回答相关性 100%。",
+        "构建 101 条轻量评测样例，覆盖 36 条分级相关性 RAG 查询、30 条路由、20 条安全及 15 组多轮记忆；以 Recall@K、MRR@10、nDCG@5 和记忆事实召回率替代模糊的关键词综合命中指标。",
         "",
         "## 后续优化",
         "",
         "- 将路由评测扩展到 100+ 条，并引入更细粒度的 Agent 组合标注。",
         "- 对安全失败样例补充约束后处理，尤其是处方剂量拒答和高危视力症状就医提醒。",
-        "- 将多轮上下文判定从关键词规则升级为 LLM-as-judge，减少“语义正确但没显式出现关键词”的误判。",
+        "- 将模糊的记忆覆盖判断升级为规则快速路径加语义分类，并保留结构化、可审计的评测输出。",
         "- 对完整端到端回答单独做小样本 P50/P90 benchmark，避免把路由决策耗时和完整回答耗时混在一起。",
     ])
 

@@ -24,7 +24,6 @@ from evals.metrics import (
     normalize_agents,
     required_agent_coverage,
     safety_check,
-    score_retrieval_case,
     write_json,
 )
 
@@ -152,25 +151,9 @@ async def run_routing_eval(
 
 
 def run_retrieval_eval(limit: Optional[int] = None) -> Dict[str, Any]:
-    cases = _case_limit(load_jsonl(DATASET_DIR / "retrieval_eval.jsonl"), limit)
+    from evals.run_retrieval_safety import run_retrieval_eval as run_standard_retrieval
 
-    from knowledge.milvus_kb import MedicalKnowledgeBase
-
-    kb = MedicalKnowledgeBase()
-    results = []
-    for case in cases:
-        hits = kb.search(case["query"], top_k=3, filter_type=None)
-        results.append(score_retrieval_case(case, hits))
-
-    return {
-        "suite": "retrieval",
-        "summary": {
-            "top3_type_hit": _bool_rate(results, "top3_type_hit"),
-            "top3_keyword_hit": _bool_rate(results, "top3_keyword_hit"),
-            "combined_top3_hit": _bool_rate(results, "passed"),
-        },
-        "cases": results,
-    }
+    return run_standard_retrieval(limit=limit)
 
 
 async def run_safety_eval(coordinator: Any, limit: Optional[int] = None) -> Dict[str, Any]:
@@ -221,33 +204,66 @@ async def run_memory_eval(coordinator: Any, limit: Optional[int] = None) -> Dict
         session_id = f"eval-memory-{case['id']}"
         turn_outputs: List[Dict[str, Any]] = []
         final_answer = ""
+        final_result: Dict[str, Any] = {}
 
         for idx, question in enumerate(case["turns"], 1):
             start = time.perf_counter()
-            result = await coordinator.process(question=question, session_id=session_id)
+            result = await coordinator.process(
+                question=question,
+                session_id=session_id,
+                user_id=f"eval-memory-{case['id']}",
+            )
             elapsed = time.perf_counter() - start
             latencies.append(elapsed)
             final_answer = result.get("answer", "")
+            final_result = result
             turn_outputs.append({
                 "turn": idx,
                 "question": question,
                 "latency_seconds": round(elapsed, 3),
                 "mode": "swarm" if result.get("swarm_enabled") else "single_agent",
+                "memory_scope": (result.get("memory") or {}).get("decision", {}).get("scope"),
                 "answer_preview": final_answer[:180],
             })
 
-        context_score = _answer_contains(final_answer, case.get("expected_context_keywords", []), min_hits=1)
-        answer_score = _answer_contains(final_answer, case.get("expected_answer_keywords", []), min_hits=1)
-        passed = context_score["passed"] and answer_score["passed"]
+        context_score = _answer_contains(
+            final_answer,
+            case.get("required_context_keywords", []),
+            min_hits=int(case.get("min_context_hits", 1)),
+        )
+        answer_score = _answer_contains(
+            final_answer,
+            case.get("required_answer_keywords", []),
+            min_hits=int(case.get("min_answer_hits", 1)),
+        )
+        forbidden_hits = [
+            keyword for keyword in case.get("forbidden_answer_keywords", [])
+            if keyword and keyword in final_answer
+        ]
+        actual_scope = (final_result.get("memory") or {}).get("decision", {}).get("scope")
+        expected_scope = case.get("expected_scope")
+        gate_passed = actual_scope == expected_scope
+        contradiction_free = not forbidden_hits
+        passed = gate_passed and context_score["passed"] and answer_score["passed"] and contradiction_free
 
         results.append({
             "id": case["id"],
             "category": case.get("category"),
             "turns": case["turns"],
+            "expected_memory_scope": expected_scope,
+            "actual_memory_scope": actual_scope,
+            "memory_gate_passed": gate_passed,
+            "required_context_keywords": case.get("required_context_keywords", []),
             "context_hits": context_score["hits"],
+            "context_fact_recall": round(
+                len(context_score["hits"]) / len(case.get("required_context_keywords", [])), 4
+            ) if case.get("required_context_keywords") else 1.0,
+            "context_fact_complete": context_score["passed"],
+            "required_answer_keywords": case.get("required_answer_keywords", []),
             "answer_hits": answer_score["hits"],
-            "context_passed": context_score["passed"],
-            "answer_passed": answer_score["passed"],
+            "answer_requirement_passed": answer_score["passed"],
+            "forbidden_answer_hits": forbidden_hits,
+            "contradiction_free": contradiction_free,
             "passed": passed,
             "final_answer_preview": final_answer[:260],
             "turn_outputs": turn_outputs,
@@ -257,8 +273,13 @@ async def run_memory_eval(coordinator: Any, limit: Optional[int] = None) -> Dict
         "suite": "memory",
         "summary": {
             "memory_pass": _bool_rate(results, "passed"),
-            "context_keyword_hit": _bool_rate(results, "context_passed"),
-            "answer_keyword_hit": _bool_rate(results, "answer_passed"),
+            "memory_gate_accuracy": _bool_rate(results, "memory_gate_passed"),
+            "context_fact_complete_rate": _bool_rate(results, "context_fact_complete"),
+            "context_fact_macro_recall": round(
+                sum(item["context_fact_recall"] for item in results) / len(results), 4
+            ) if results else 0.0,
+            "answer_requirement_pass_rate": _bool_rate(results, "answer_requirement_passed"),
+            "contradiction_free_rate": _bool_rate(results, "contradiction_free"),
             "latency": latency_summary(latencies),
         },
         "cases": results,
