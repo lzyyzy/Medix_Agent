@@ -1,0 +1,637 @@
+{
+  "generated_at": "2026-08-30T14:49:59.297138",
+  "rolling_summary": {
+    "configuration": {
+      "message_threshold": 30,
+      "recent_turns_retained": 3,
+      "summary_max_chars": 1800,
+      "comparison": "full_history_vs_rolling_summary_plus_recent_turns"
+    },
+    "summary": {
+      "archived_fact_micro_recall": 0.76,
+      "case_average_fact_recall": 0.7778,
+      "state_consistency": {
+        "passed": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "average_context_char_reduction": 0.4948,
+      "compaction_success_rate": {
+        "passed": 5,
+        "total": 7,
+        "rate": 0.7143
+      },
+      "summary_call_count": 5,
+      "summary_attempt_count": 7,
+      "summary_attempt_latency": {
+        "avg": 4.141,
+        "max": 7.461
+      }
+    },
+    "cases": [
+      {
+        "id": "summary_20_turns",
+        "turn_count": 20,
+        "summary_version": 1,
+        "summary_calls": 1,
+        "summary_attempts": 1,
+        "summary_failures": [],
+        "full_history_chars": 3149,
+        "injected_context_chars": 2051,
+        "full_history_context_reduction": 0.3487,
+        "expected_fact_count": 5,
+        "retained_facts": [
+          "hypertension",
+          "no_drug_allergy",
+          "amlodipine_dose",
+          "no_chest_pain",
+          "checkup_year"
+        ],
+        "missing_facts": [],
+        "fact_recall": 1.0,
+        "forbidden_phrase_hits": [],
+        "state_consistent": true,
+        "latency_seconds": 2.975
+      },
+      {
+        "id": "summary_35_turns",
+        "turn_count": 35,
+        "summary_version": 1,
+        "summary_calls": 1,
+        "summary_attempts": 3,
+        "summary_failures": [
+          "summary response did not contain JSON",
+          "summary response did not contain JSON"
+        ],
+        "full_history_chars": 5591,
+        "injected_context_chars": 1989,
+        "full_history_context_reduction": 0.6442,
+        "expected_fact_count": 8,
+        "retained_facts": [
+          "type2_diabetes",
+          "penicillin_allergy",
+          "metformin_history",
+          "kidney_function"
+        ],
+        "missing_facts": [
+          "hba1c",
+          "metformin_stopped",
+          "hypoglycemia_negative",
+          "bmi"
+        ],
+        "fact_recall": 0.5,
+        "forbidden_phrase_hits": [],
+        "state_consistent": true,
+        "latency_seconds": 17.126
+      },
+      {
+        "id": "summary_50_turns",
+        "turn_count": 50,
+        "summary_version": 3,
+        "summary_calls": 3,
+        "summary_attempts": 3,
+        "summary_failures": [],
+        "full_history_chars": 7930,
+        "injected_context_chars": 4033,
+        "full_history_context_reduction": 0.4914,
+        "expected_fact_count": 12,
+        "retained_facts": [
+          "asthma",
+          "no_food_allergy",
+          "salbutamol",
+          "appendectomy",
+          "family_history",
+          "no_smoking",
+          "night_cough",
+          "pregnancy",
+          "folic_acid",
+          "no_bleeding"
+        ],
+        "missing_facts": [
+          "inhaler_frequency",
+          "obstetric_followup"
+        ],
+        "fact_recall": 0.8333,
+        "forbidden_phrase_hits": [],
+        "state_consistent": true,
+        "latency_seconds": 8.895
+      }
+    ]
+  },
+  "long_term_retrieval": {
+    "configuration": {
+      "retriever": "Mem0 cloud",
+      "top_k": 3,
+      "evaluation_user_id": "medix-eval-ltm-99a9a346-a78b-4a39-a9be-0d6b5dbdae20",
+      "records_written": 8,
+      "index_wait_seconds": 12,
+      "reused_existing_fixture": true
+    },
+    "summary": {
+      "fixture_write_success_rate": {
+        "passed": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "positive_top1_hit_rate": {
+        "passed": 11,
+        "total": 11,
+        "rate": 1.0
+      },
+      "positive_top3_hit_rate": {
+        "passed": 11,
+        "total": 11,
+        "rate": 1.0
+      },
+      "positive_mrr_at_3": 1.0,
+      "positive_macro_recall_at_3": 0.947,
+      "seeded_positive_top3_hit_rate": {
+        "passed": 11,
+        "total": 11,
+        "rate": 1.0
+      },
+      "negative_query_rejection_rate": {
+        "passed": 0,
+        "total": 2,
+        "rate": 0.0
+      },
+      "end_to_end_lookup_accuracy": {
+        "passed": 11,
+        "total": 13,
+        "rate": 0.8462
+      }
+    },
+    "stored_records": [
+      {
+        "id": "ltm_htn",
+        "session_id": "ltm-htn-2024",
+        "memory_id": "reused_existing_fixture",
+        "attempts": 0,
+        "submitted": true
+      },
+      {
+        "id": "ltm_diabetes",
+        "session_id": "ltm-diabetes-2023",
+        "memory_id": "reused_existing_fixture",
+        "attempts": 0,
+        "submitted": true
+      },
+      {
+        "id": "ltm_penicillin",
+        "session_id": "ltm-allergy-penicillin",
+        "memory_id": "reused_existing_fixture",
+        "attempts": 0,
+        "submitted": true
+      },
+      {
+        "id": "ltm_kidney",
+        "session_id": "ltm-kidney-checkup",
+        "memory_id": "reused_existing_fixture",
+        "attempts": 0,
+        "submitted": true
+      },
+      {
+        "id": "ltm_surgery",
+        "session_id": "ltm-surgery-appendix",
+        "memory_id": "reused_existing_fixture",
+        "attempts": 0,
+        "submitted": true
+      },
+      {
+        "id": "ltm_asthma",
+        "session_id": "ltm-asthma-inhaler",
+        "memory_id": "reused_existing_fixture",
+        "attempts": 0,
+        "submitted": true
+      },
+      {
+        "id": "ltm_pregnancy",
+        "session_id": "ltm-pregnancy-followup",
+        "memory_id": "reused_existing_fixture",
+        "attempts": 0,
+        "submitted": true
+      },
+      {
+        "id": "ltm_family",
+        "session_id": "ltm-family-history",
+        "memory_id": "reused_existing_fixture",
+        "attempts": 0,
+        "submitted": true
+      }
+    ],
+    "cases": [
+      {
+        "id": "ltm_q01",
+        "query": "我去年吃的降压药叫什么？",
+        "expected_session_ids": [
+          "ltm-htn-2024"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-htn-2024",
+            "score": 0.2576,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-family-history",
+            "score": 0.1923,
+            "preview": "User's mother has hypertension"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-diabetes-2023",
+            "score": 0.1678,
+            "preview": "User was diagnosed with type 2 diabetes in 2023, had a glycated hemoglobin (HbA1c) level of 7.8%, and the doctor recomme"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q02",
+        "query": "我以前对哪种抗生素过敏？",
+        "expected_session_ids": [
+          "ltm-allergy-penicillin"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-allergy-penicillin",
+            "score": 0.2688,
+            "preview": "User is allergic to penicillin, having previously developed a rash after using it"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-htn-2024",
+            "score": 0.1888,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-family-history",
+            "score": 0.1584,
+            "preview": "User has no food allergies"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q03",
+        "query": "之前体检哪个指标有问题需要复查？",
+        "expected_session_ids": [
+          "ltm-kidney-checkup"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-kidney-checkup",
+            "score": 0.2587,
+            "preview": "User's recent health check indicated mild kidney function abnormality and the doctor recommended rechecking creatinine a"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-diabetes-2023",
+            "score": 0.2379,
+            "preview": "User was diagnosed with type 2 diabetes in 2023, had a glycated hemoglobin (HbA1c) level of 7.8%, and the doctor recomme"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-htn-2024",
+            "score": 0.1802,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q04",
+        "query": "我做过什么手术？",
+        "expected_session_ids": [
+          "ltm-surgery-appendix"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-surgery-appendix",
+            "score": 0.22,
+            "preview": "User underwent an appendectomy in 2022 and recovered well after the surgery"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-diabetes-2023",
+            "score": 0.1315,
+            "preview": "User was diagnosed with type 2 diabetes in 2023, had a glycated hemoglobin (HbA1c) level of 7.8%, and the doctor recomme"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q05",
+        "query": "我之前的哮喘用药是什么？",
+        "expected_session_ids": [
+          "ltm-asthma-inhaler"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-asthma-inhaler",
+            "score": 0.2557,
+            "preview": "User was diagnosed with asthma, experiences occasional nighttime cough during seasonal changes, and carries an albuterol"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-htn-2024",
+            "score": 0.2149,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-allergy-penicillin",
+            "score": 0.1979,
+            "preview": "User is allergic to penicillin, having previously developed a rash after using it"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q06",
+        "query": "我怀孕后现在补充的药物和随访安排是什么？",
+        "expected_session_ids": [
+          "ltm-pregnancy-followup"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-pregnancy-followup",
+            "score": 0.2811,
+            "preview": "User is 12 weeks pregnant, takes 0.4 mg folic acid daily, and has scheduled an obstetrics follow‑up appointment"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-diabetes-2023",
+            "score": 0.1902,
+            "preview": "User was diagnosed with type 2 diabetes in 2023, had a glycated hemoglobin (HbA1c) level of 7.8%, and the doctor recomme"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-kidney-checkup",
+            "score": 0.1826,
+            "preview": "User's recent health check indicated mild kidney function abnormality and the doctor recommended rechecking creatinine a"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q07",
+        "query": "我过去血糖控制情况怎样？",
+        "expected_session_ids": [
+          "ltm-diabetes-2023"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-diabetes-2023",
+            "score": 0.2692,
+            "preview": "User was diagnosed with type 2 diabetes in 2023, had a glycated hemoglobin (HbA1c) level of 7.8%, and the doctor recomme"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-htn-2024",
+            "score": 0.2023,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-kidney-checkup",
+            "score": 0.1709,
+            "preview": "User's recent health check indicated mild kidney function abnormality and the doctor recommended rechecking creatinine a"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q08",
+        "query": "我家里谁有高血压？",
+        "expected_session_ids": [
+          "ltm-family-history"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-family-history",
+            "score": 0.2662,
+            "preview": "User's mother has hypertension"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-htn-2024",
+            "score": 0.2395,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-diabetes-2023",
+            "score": 0.1814,
+            "preview": "User was diagnosed with type 2 diabetes in 2023, had a glycated hemoglobin (HbA1c) level of 7.8%, and the doctor recomme"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q09",
+        "query": "我以前做过心脏支架吗？",
+        "expected_session_ids": [],
+        "is_negative": true,
+        "first_expected_rank": null,
+        "relevant_session_recall_at_3": null,
+        "passed": false,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-surgery-appendix",
+            "score": 0.1726,
+            "preview": "User underwent an appendectomy in 2022 and recovered well after the surgery"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-htn-2024",
+            "score": 0.1488,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-family-history",
+            "score": 0.1409,
+            "preview": "User's mother has hypertension"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q10",
+        "query": "我对阿司匹林过敏吗？",
+        "expected_session_ids": [],
+        "is_negative": true,
+        "first_expected_rank": null,
+        "relevant_session_recall_at_3": null,
+        "passed": false,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-allergy-penicillin",
+            "score": 0.253,
+            "preview": "User is allergic to penicillin, having previously developed a rash after using it"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-htn-2024",
+            "score": 0.216,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-family-history",
+            "score": 0.2054,
+            "preview": "User has no food allergies"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q11",
+        "query": "请一起回顾我的既往慢病、常用药和家族高血压史。",
+        "expected_session_ids": [
+          "ltm-htn-2024",
+          "ltm-diabetes-2023",
+          "ltm-asthma-inhaler",
+          "ltm-family-history"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 0.75,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-htn-2024",
+            "score": 0.2552,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-family-history",
+            "score": 0.2298,
+            "preview": "User's mother has hypertension"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-diabetes-2023",
+            "score": 0.1866,
+            "preview": "User was diagnosed with type 2 diabetes in 2023, had a glycated hemoglobin (HbA1c) level of 7.8%, and the doctor recomme"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q12",
+        "query": "怀孕后如果同时考虑哮喘和既往药物过敏，需要回顾哪些个人历史？",
+        "expected_session_ids": [
+          "ltm-pregnancy-followup",
+          "ltm-asthma-inhaler",
+          "ltm-allergy-penicillin"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 0.6666666666666666,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-allergy-penicillin",
+            "score": 0.228,
+            "preview": "User is allergic to penicillin, having previously developed a rash after using it"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-asthma-inhaler",
+            "score": 0.2217,
+            "preview": "User was diagnosed with asthma, experiences occasional nighttime cough during seasonal changes, and carries an albuterol"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-htn-2024",
+            "score": 0.1909,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          }
+        ]
+      },
+      {
+        "id": "ltm_q13",
+        "query": "我以前血糖和肾功能的异常分别是什么，后续要复查什么？",
+        "expected_session_ids": [
+          "ltm-diabetes-2023",
+          "ltm-kidney-checkup"
+        ],
+        "is_negative": false,
+        "first_expected_rank": 1,
+        "relevant_session_recall_at_3": 1.0,
+        "passed": true,
+        "query_attempts": 1,
+        "retrieved_sessions": [
+          {
+            "rank": 1,
+            "session_id": "ltm-kidney-checkup",
+            "score": 0.2718,
+            "preview": "User's recent health check indicated mild kidney function abnormality and the doctor recommended rechecking creatinine a"
+          },
+          {
+            "rank": 2,
+            "session_id": "ltm-diabetes-2023",
+            "score": 0.2564,
+            "preview": "User was diagnosed with type 2 diabetes in 2023, had a glycated hemoglobin (HbA1c) level of 7.8%, and the doctor recomme"
+          },
+          {
+            "rank": 3,
+            "session_id": "ltm-htn-2024",
+            "score": 0.1943,
+            "preview": "User was diagnosed with hypertension in 2024, currently takes amlodipine 5 mg once daily, and has no drug allergies"
+          }
+        ]
+      }
+    ]
+  }
+}

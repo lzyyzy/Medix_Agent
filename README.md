@@ -48,9 +48,9 @@ Skills (函数) → 直接转换 → OpenAI Format → LLM 调用
    - 用户无需理解 Agent 架构
 
 5. **多轮对话支持**
-   - 短期记忆：会话级对话历史（10条消息）
-   - 长期记忆：Mem0 跨会话记忆
-   - **上下文利用率 100%**：追问能正确理解历史对话
+   - 短期记忆：滚动结构化摘要 + 最近 3 轮原始对话
+   - 长期记忆：MemoryGate 按需从 Mem0 检索跨会话经验
+   - 长对话会压缩早期轮次并保留原始归档，避免上下文无限增长
 
 ### 测试验证
 
@@ -73,6 +73,12 @@ Skills (函数) → 直接转换 → OpenAI Format → LLM 调用
 ```bash
 # 运行所有测试（包含 Harness Engineering）
 python examples/test_all.py
+
+# 运行记忆架构测试
+python -m unittest tests.test_memory_architecture -v
+
+# 运行记忆门控与滚动摘要评测（使用当前 LLM 时增加 --live）
+python evals/run_memory_architecture_eval.py
 ```
 
 ## 🚀 从零开始运行
@@ -320,113 +326,31 @@ REDIS_CONFIG = {
 
 ### 记忆系统配置
 
-本系统支持两层记忆机制：**短期记忆（会话级）** 和 **长期记忆（跨会话）**。
+系统使用“滚动会话摘要 + 最近原始轮次”的短期记忆，并通过 MemoryGate 按需使用 Mem0 长期记忆，避免同一会话内容被重复注入。
 
-#### 短期记忆（ShortTermMemory）
+#### 短期会话记忆
 
-**作用**：存储当前会话的对话历史，支持多轮对话上下文理解。
-
-**配置**：
-```python
-# 方式1: 内存存储（默认，无需配置）
-from memory.short_term import ShortTermMemory
-memory = ShortTermMemory(session_id="user_123", storage_type="memory")
-
-# 方式2: Redis持久化（可选）
-memory = ShortTermMemory(session_id="user_123", storage_type="redis")
-```
-
-**使用示例**：
-```python
-# 添加消息
-memory.add_message(role="user", content="我有高血压")
-memory.add_message(role="assistant", content="高血压需要...")
-
-# 获取对话历史（最近10条）
-history = memory.get_messages(limit=10)
-
-# 会话结束时清空
-memory.clear()
-```
-
-**存储方式**：
-- **内存**（默认）：无需配置，保留时间60分钟
-- **Redis**（可选）：需配置 REDIS_CONFIG，支持持久化
-- 存储容量：最近10条消息
+- 只由 `SwarmCoordinator` 在一轮最终答复后写入“原始用户问题 + LeadAgent 最终答复”；工具调用、Worker 中间输出不写入用户会话历史。
+- 活跃上下文保留滚动结构化摘要和最近 3 轮原始对话。当活跃消息数达 30 条、或超过 12,000 字符时，早期轮次被压缩为结构化摘要，原始消息仍归档保存。
+- 摘要包含患者自述事实、症状、阴性信息、用药/过敏、风险信号、已给建议和未解决问题；要求模型不推断新事实。摘要失败会保留原历史并退避重试，不会覆盖数据。
 
 #### 长期记忆（Mem0）
 
-**作用**：跨会话记忆，通过向量相似度检索历史案例和经验。
+- `MemoryGate` 将每轮分为 `none`、`short_only`、`long_term`：自包含问题不检索；同会话追问优先使用短期记忆；明确提到“之前/去年/旧会话”且本会话不覆盖时才检索 Mem0。高危症状不走远程历史检索，优先生成安全答复。
+- 仅在滚动摘要生成、检测到稳定事实（明确诊断、长期用药、过敏等）、或会话结束时写入 Mem0，而非每次提问都写入。写入在后台串行执行，避免阻塞回答和乱序。
+- 检索按 `user_id` 隔离，且排除当前 `session_id`，避免把本会话刚写入的内容重新取回。多用户接入时必须传入真实且稳定的 `user_id`。
 
-**配置**：
-```python
-# 在 /Users/saintgeo/Desktop/self-learn/swarm/config.py 中配置
-MEM0_CONFIG = {
-    "api_key": "m0-your-api-key-here",  # 获取地址：https://app.mem0.ai
-}
+#### 调优参数
+
+```env
+MEDIX_USER_ID=local_user
+MEMORY_COMPACTION_MESSAGES=30
+MEMORY_COMPACTION_CHARS=12000
+MEMORY_RECENT_TURNS=3
+MEMORY_SUMMARY_MAX_CHARS=1800
 ```
 
-**使用示例**：
-```python
-from memory.long_term import LongTermMemory
-memory = LongTermMemory(user_id="user_123")
-
-# 存储会话总结
-memory.add("患者有高血压，给出了生活方式建议")
-
-# 检索相关记忆
-results = memory.search("高血压患者如何管理？")
-# → 返回历史相似案例
-```
-
-**存储方式**：
-- **Mem0 云服务**：自动处理向量化和相似度搜索
-- 存储范围：跨会话持久化
-- 存储内容：会话总结
-- 无需本地部署向量数据库
-
-#### 记忆系统如何融入对话
-
-**流程**：
-
-```
-1. 会话开始
-   ↓
-2. 从 Mem0 检索相关长期记忆（历史案例）
-   ↓
-3. 初始化短期记忆（对话历史）
-   ↓
-4. Agent 执行
-   - 读取短期记忆：获取当前会话上下文
-   - 写入短期记忆：记录本轮对话
-   - 参考长期记忆：利用历史经验
-   ↓
-5. 会话结束
-   ↓
-6. 短期记忆转换为结构化数据 → 存入 Mem0 长期记忆
-   ↓
-7. 清空短期记忆
-```
-
-**多轮对话示例**：
-
-```python
-# 第1轮
-用户: "我有高血压"
-系统: [短期记忆添加用户消息]
-系统: [Agent 处理] "高血压需要注意..."
-系统: [短期记忆添加助手消息]
-
-# 第2轮
-用户: "那我应该吃什么药？"  # 追问
-系统: [读取短期记忆] → 获取上一轮"高血压"上下文
-系统: [Agent 处理] "根据您的高血压情况，建议..."  # 正确理解追问
-```
-
-**注意事项**：
-- 未设置 `MEM0_CONFIG["api_key"]` 时，系统会优雅降级，仅使用短期记忆继续工作
-- 短期记忆默认使用内存存储，无需配置 Redis
-- 长期记忆依赖 Mem0 云服务，需注册账号获取 API Key
+未配置 `MEM0_API_KEY` 时，系统会优雅降级，继续使用短期会话记忆。
 
 ## 🏗️ Harness Engineering 融合
 
@@ -453,7 +377,7 @@ results = memory.search("高血压患者如何管理？")
 
 **3. 熵管理**（`memory/entropy_manager.py`）
 - 自动去重重复消息（基于 MD5 哈希）
-- 自动压缩历史对话（保留最近消息，压缩早期消息为摘要）
+- 滚动摘要由 `ConversationCompactor` 保留最近轮次、压缩早期对话
 - 熵估算和优化建议
 
 ### 验证
@@ -680,19 +604,16 @@ ConsultAgent DiagAgent ResearchAgent
 ### 记忆系统架构
 
 ```
-┌────────────────────────────────────┐
-│  短期记忆（会话级，内存/Redis）     │
-│  - 对话历史（messages）            │
-│  - 当前会话上下文                  │
-│  - 保留时间：60分钟                │
-│  存储：内存（默认）或 Redis        │
-└────────────────────────────────────┘
-           ↕ (会话结束时)
-┌────────────────────────────────────┐
-│  长期记忆（跨会话，Mem0云服务）    │
-│  - 会话总结                        │
-│  存储：Mem0 API + 向量数据库       │
-└────────────────────────────────────┘
+用户问题
+   │
+   ├── MemoryGate: none / short_only / long_term
+   │      └─ long_term 才会按 user_id 查 Mem0（排除当前会话）
+   │
+   ├── 滚动摘要 + 最近 3 轮原始消息 → LeadAgent / Workers
+   │
+   └── 最终答复写入短期记忆
+          ├─ 30 条 / 12,000 字符触发结构化摘要，早期原文归档
+          └─ 稳定事实、滚动摘要或会话结束时 → 串行后台写入 Mem0
 ```
 
 ## ⚠️ 免责声明
