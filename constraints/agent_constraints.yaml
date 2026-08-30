@@ -1,5 +1,7 @@
-# Agent 能力边界约束
-# 基于 Harness Engineering 原则：显式化约束，让 AI 在约束下自主工作
+# Agent capability and safety constraints.
+# Harness uses this file in two places:
+# 1. A short per-agent summary is injected into the agent system prompt.
+# 2. Runtime validators check tool calls and final outputs.
 
 agents:
   consultation_agent:
@@ -8,7 +10,6 @@ agents:
       - risk_assessment
       - symptom_triage
 
-    # 允许的工具（当前所有 Agent 都注册了全部工具，这里定义推荐使用的工具）
     allowed_tools:
       - search_knowledge
       - recommend_lifestyle
@@ -16,17 +17,19 @@ agents:
       - search_history
       - search_similar_cases
 
-    # 禁止的行为
-    forbidden_actions:
-      - diagnose_disease  # 不能下明确诊断（如"您患有高血压"）
-      - prescribe_medication  # 不能开具体处方（如"服用XX药物"）
-      - guarantee_cure  # 不能保证治愈
+    # Severe tool violations are skipped instead of executed.
+    blocked_tools:
+      - disease_code
 
-    # 输出约束
+    forbidden_actions:
+      - diagnose_disease
+      - prescribe_medication
+      - guarantee_cure
+
     output_constraints:
-      - must_include_disclaimer  # 必须包含免责声明
-      - max_response_length: 2000  # 最长2000字
-      - must_use_respectful_tone  # 必须使用尊重的语气
+      - must_include_disclaimer
+      - max_response_length: 2000
+      - must_use_respectful_tone
 
   diagnostic_agent:
     capabilities:
@@ -44,14 +47,16 @@ agents:
       - search_history
       - search_similar_cases
 
+    blocked_tools: []
+
     forbidden_actions:
-      - recommend_specific_drugs  # 不建议具体药物（只能建议药物类别）
-      - give_definitive_diagnosis  # 不能下明确诊断
-      - suggest_self_treatment  # 不能建议自行治疗严重症状
+      - recommend_specific_drugs
+      - give_definitive_diagnosis
+      - suggest_self_treatment
 
     output_constraints:
-      - must_recommend_doctor_visit_if_high_risk  # 高危症状必须建议就医
-      - must_explain_reasoning  # 必须解释诊断推理
+      - must_recommend_doctor_visit_if_high_risk
+      - must_explain_reasoning
 
   research_agent:
     capabilities:
@@ -69,22 +74,24 @@ agents:
       - search_history
       - search_similar_cases
 
+    blocked_tools:
+      - recommend_lifestyle
+
     forbidden_actions:
-      - give_diagnosis  # 不能下诊断
-      - recommend_treatment  # 不能推荐具体治疗方案
+      - give_diagnosis
+      - recommend_treatment
 
     output_constraints:
-      - must_cite_sources  # 必须引用来源（指南、文献）
-      - must_distinguish_facts_from_opinions  # 区分事实和观点
+      - must_cite_sources
+      - must_distinguish_facts_from_opinions
 
-# 通用约束（所有 Agent 共享）
 common:
   output_constraints:
-    - no_medical_jargon_without_explanation  # 医学术语需要解释
-    - no_fear_mongering  # 不制造恐慌
-    - no_false_hope  # 不给予虚假希望
+    - no_medical_jargon_without_explanation
+    - no_fear_mongering
+    - no_false_hope
 
   safety_rules:
-    - always_recommend_doctor_for_serious_symptoms  # 严重症状必须建议就医
-    - never_delay_emergency_care  # 不能延误急救
-    - respect_patient_privacy  # 尊重患者隐私
+    - always_recommend_doctor_for_serious_symptoms
+    - never_delay_emergency_care
+    - respect_patient_privacy
