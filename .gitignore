@@ -79,3 +79,23 @@ medagent_data_factory/embeddings/*
 knowledge/data/milvus_lite.db
 knowledge/data/milvus_lite_local.db/
 medagent_data_factory/
+
+# Personal and temporary local artifacts
+/code.py
+/tmp/
+/interview_qa_bank_medix_agent.md
+/resume_current.docx
+/resume_check.pdf
+/resume_check_page1.png
+/resume_check_text.txt
+
+# Intermediate evaluation outputs; selected final reports are committed explicitly.
+evals/results/*_v2.json
+evals/results/*_v2.md
+evals/results/*_v2_*.json
+evals/results/*_v2_*.md
+evals/results/*_rescored.json
+evals/results/*_rescored.md
+evals/results/retrieval_ranking_eval.json
+evals/results/memory_architecture_eval.json
+evals/results/memory_architecture_eval.md
